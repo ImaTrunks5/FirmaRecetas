@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import argon2 from 'argon2';
 import crypto from 'crypto';
 import { Usuario, Medico } from '../models';
+import { enviarCorreoActivacion } from '../utils/email.util';
 const ROL_POR_DEFECTO = 'M'; // Médico
 const ESTATUS_POR_DEFECTO = 'P'; // Pendiente
 
@@ -127,6 +128,12 @@ export class ControladorAuth {
         },
         { transaction: tx },
       );
+
+      try {
+          await enviarCorreoActivacion(usuario);
+      } catch (emailError) {
+          console.error('Registro exitoso, pero el correo de activación no pudo ser enviado:', emailError);
+      }
 
       await tx.commit();
       return res.status(201).json({ message: 'Registro de médico exitoso.' });

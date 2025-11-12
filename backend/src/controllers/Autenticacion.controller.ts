@@ -3,6 +3,7 @@ import { Usuario } from '../models';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 
+//Segun yo, esta no se ocupa
 export const registrarUsuario = async (req: Request, res: Response) => {
   try {
     const { email, password, rol, estatus_cuenta } = req.body;
