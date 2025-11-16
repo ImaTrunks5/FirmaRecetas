@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { Usuario } from '../models';
+import { Usuario, Medico, Farmacia } from '../models';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { enviarCorreoActivacion } from '../utils/email.util';
@@ -32,8 +32,33 @@ export const iniciarSesion = async (req: Request, res: Response) => {
         return res.status(respuesta.status).json({ mensaje: respuesta.message });
     }
 
+    let id_entidad;
+
+    switch(usuario.rol){
+      case 'M':
+              const medico = await Medico.findOne({where: {id_usuario: usuario.id_usuario}, attributes: ['id_medico']});
+              if(medico) id_entidad = medico.id_medico;
+              break;
+      case 'F':
+              const farmacia = await Farmacia.findOne({where: {id_usuario: usuario.id_usuario}, attributes: ['id_farmacia']});
+              if(farmacia) id_entidad = farmacia.id_farmacia;
+              break;
+      default:
+              id_entidad = undefined;
+              break;
+    }
+
+    if (usuario.rol !== 'A' && id_entidad === undefined) {
+      return res.status(500).json({ mensaje: 'Error: Entidad (Médico/Farmacia) no encontrada para este usuario.' });
+    }
+    
+
     const token = jwt.sign(
-      { id: usuario.id_usuario, rol: usuario.rol },
+      { 
+        id: usuario.id_usuario,
+        rol: usuario.rol,
+        entidad: id_entidad
+       },
       process.env.JWT_SECRET as string,
       { expiresIn: '2h' },
     );

@@ -61,19 +61,30 @@ CREATE TABLE pacientes (
     id_paciente INT PRIMARY KEY AUTO_INCREMENT,
     nombre_completo VARCHAR(150) NOT NULL,
     fecha_nacimiento DATE NOT NULL,
-    CURP varchar(18) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
+    CURP varchar(18) UNIQUE NOT NULL,
+    email VARCHAR(100) NOT NULL,
     peso FLOAT NOT NULL,
     estatura FLOAT NOT NULL,
     alergias VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+-- VINCULO MEDICOS Y PACIENTES
+DROP TABLE IF EXISTS vinculo_paciente_medico;
+CREATE TABLE vinculo_paciente_medico (
+    id_vinculo INT PRIMARY KEY AUTO_INCREMENT,
+    id_paciente INT NOT NULL,
+    id_medico INT NOT NULL,
+    FOREIGN KEY (id_medico) REFERENCES medico(id_medico),
+    FOREIGN KEY (id_paciente) REFERENCES pacientes(id_paciente),
+    UNIQUE(id_medico, id_paciente)
 ) ENGINE=InnoDB;
 
 -- RECETAS
 DROP TABLE IF EXISTS recetas;
 CREATE TABLE recetas (
     id_receta INT PRIMARY KEY AUTO_INCREMENT,
-    id_medico INT UNIQUE NOT NULL,
-    id_paciente INT UNIQUE NOT NULL,
+    id_medico INT NOT NULL,
+    id_paciente INT NOT NULL,
     folio VARCHAR(36) UNIQUE NOT NULL,
     fecha_expedicion DATETIME NOT NULL,
     padecimiento VARCHAR(200) NOT NULL,
@@ -91,7 +102,7 @@ CREATE TABLE recetas (
 DROP TABLE IF EXISTS medicamentos;
 CREATE TABLE medicamentos (
     id_medicamento INT PRIMARY KEY AUTO_INCREMENT,
-    id_receta INT UNIQUE NOT NULL,
+    id_receta INT NOT NULL,
     nombre_medicamento VARCHAR(100) NOT NULL,
     especificaciones VARCHAR(255) NOT NULL,
     cantidad INT NOT NULL,
@@ -103,8 +114,8 @@ CREATE TABLE medicamentos (
 DROP TABLE IF EXISTS despacho;
 CREATE TABLE despacho (
     id_despacho INT PRIMARY KEY AUTO_INCREMENT,
-    id_medicamento INT UNIQUE NOT NULL,
-    id_farmacia INT UNIQUE NOT NULL,
+    id_medicamento INT NOT NULL,
+    id_farmacia INT NOT NULL,
     cantidad INT NOT NULL,
     fecha DATETIME NOT NULL,
     firma_digital VARCHAR(500) NOT NULL,
