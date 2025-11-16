@@ -8,12 +8,6 @@ export class Medico extends Model {
   declare cedula_profesional: string;
   declare rfc: string;
   declare telefono: string;
-  declare llave_publica: string;
-  declare salt_kdf: Buffer;
-  declare privKey_iv: Buffer;
-  declare privKey_tag: Buffer;
-  declare privKey_ciphertext: Buffer;
-  declare hash_clave_firma: string | null;
 }
 
 Medico.init(
@@ -51,29 +45,7 @@ Medico.init(
       type: DataTypes.STRING(10),
       allowNull: false,
     },
-    llave_publica: {
-      type: DataTypes.TEXT,
-      allowNull: false,
-    },
-    salt_kdf: {
-      type: DataTypes.BLOB('tiny'),
-      allowNull: false,
-    },
-    privKey_iv: {
-      type: DataTypes.BLOB('tiny'),
-      allowNull: false,
-    },
-    privKey_tag: {
-      type: DataTypes.BLOB('tiny'),
-      allowNull: false,
-    },
-    privKey_ciphertext: {
-      type: DataTypes.TEXT,
-      allowNull: false,
-    },
-    hash_clave_firma: {
-      type: DataTypes.STRING(512),
-    },
+
   },
   {
     sequelize,

@@ -2,23 +2,12 @@ import { Request, Response } from 'express';
 import { Usuario } from '../models';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { enviarCorreoActivacion } from '../utils/email.util';
 
-//Segun yo, esta no se ocupa
-export const registrarUsuario = async (req: Request, res: Response) => {
-  try {
-    const { email, password, rol, estatus_cuenta } = req.body;
-
-    const existente = await Usuario.findOne({ where: { email } });
-    if (existente) return res.status(400).json({ mensaje: 'El correo ya está registrado.' });
-
-    const hash = await bcrypt.hash(password, 10);
-
-    const nuevo = await Usuario.create({ email, password: hash, rol, estatus_cuenta });
-    res.status(201).json({ mensaje: 'Usuario creado', usuario: nuevo });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Error al registrar usuario' });
-  }
+const ESTADO_CUENTA = {
+    'P': { status: 403, message: 'Cuenta por recuperar contraseña. Revisa tu correo electrónico.' },
+    'I': { status: 403, message: 'Cuenta no verificada. Revisa tu correo electrónico.' },
+    'S': { status: 403, message: 'Cuenta suspendida por incumplimiento. Contacta al administrador.' }
 };
 
 export const iniciarSesion = async (req: Request, res: Response) => {
@@ -30,8 +19,21 @@ export const iniciarSesion = async (req: Request, res: Response) => {
     const valido = await bcrypt.compare(password, usuario.password);
     if (!valido) return res.status(401).json({ mensaje: 'Contrasenia Incorrecta' });
 
+    if (usuario.estatus_cuenta !== 'A') {
+        const estadoActual = usuario.estatus_cuenta as keyof typeof ESTADO_CUENTA;
+        const respuesta = ESTADO_CUENTA[estadoActual];
+        if(estadoActual === 'P'){
+          try {
+            await enviarCorreoActivacion(usuario);
+          } catch (emailError) {
+            console.error('El correo de activación no pudo ser enviado:', emailError);
+          }
+        }       
+        return res.status(respuesta.status).json({ mensaje: respuesta.message });
+    }
+
     const token = jwt.sign(
-      { id: usuario.id_usuario, email: usuario.email },
+      { id: usuario.id_usuario, rol: usuario.rol },
       process.env.JWT_SECRET as string,
       { expiresIn: '2h' },
     );
