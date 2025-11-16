@@ -17,10 +17,12 @@ export const iniciarSesion = async (loginInput: LoginForm) => {
     if (!response.ok) throw new Error('Error en la autenticación');
 
     const data = await response.json();
-    console.log('Login exitoso:', data);
+    localStorage.setItem('token', data.token);
+    // console.log('Login exitoso:', data);
     // alert('¡Inicio de sesión exitoso!');
+    return data;
   } catch (error) {
-    console.error(error);
+    return error;
     // alert('Error al iniciar sesión: ' + error.message);
   }
 };

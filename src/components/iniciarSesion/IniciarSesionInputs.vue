@@ -6,7 +6,7 @@
         v-model="correo"
         type="email"
         placeholder="correo electrónico"
-        class="grow py-1 focus:outline-0 font-mono"
+        class="grow py-1 focus:outline-0"
       />
     </div>
 
@@ -16,7 +16,7 @@
         v-model="contrasena"
         :type="mostrarContrasena ? 'text' : 'password'"
         placeholder="contraseña"
-        class="grow py-1 focus:outline-0 font-mono"
+        class="grow py-1 focus:outline-0"
       />
       <button @click="alternarContrasena">
         <Eye v-if="mostrarContrasena" :size="18" />
