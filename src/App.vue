@@ -1,9 +1,5 @@
 <template>
-  <!-- <LoginView />/ -->
-  <RegistrarUsuarioView />
+  <RouterView />
 </template>
 
-<script setup lang="ts">
-// import LoginView from './views/IniciarSesionView.vue';
-import RegistrarUsuarioView from './views/RegistrarUsuarioView.vue';
-</script>
+<script setup lang="ts"></script>
