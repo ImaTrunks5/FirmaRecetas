@@ -4,9 +4,8 @@ import dotenv from 'dotenv';
 import 'dotenv/config';
 import { connectDB } from './config/database';
 import autenticacionRoutes from './routes/Autenticacion.routes';
-import registrarMedicoRoutes from './routes/RegistrarMedico.routes';
-import registrarFarmaciaRoutes from './routes/RegistrarFarmacia.routes';
-import activarCuentaRoutes from './routes/Activacion.routes';
+import registrarRoutes from './routes/Registros.routes';
+import recetasRoutes from './routes/Recetas.routes';
 dotenv.config();
 
 const app = express();
@@ -17,10 +16,9 @@ app.use(cors());
 app.use(express.json());
 
 // Rutas
-app.use('/api/autenticacion', autenticacionRoutes);
-app.use('/api/test', registrarMedicoRoutes);
-app.use('/api/test', registrarFarmaciaRoutes);
-app.use('/api', activarCuentaRoutes);
+app.use('/autenticacion', autenticacionRoutes);
+app.use('/registro', registrarRoutes);
+app.use('/recetas', recetasRoutes);
 
 // Inicio de servidor
 

@@ -19,7 +19,7 @@ export async function enviarCorreoActivacion(usuario: Usuario): Promise<void> {
         { expiresIn: '24h' },
     );
 
-    const activationLink = `http://localhost:4000/api/activarCuenta/${token}`; 
+    const activationLink = `http://localhost:4000/autenticacion/activarCuenta/${token}`; 
 
     // Cuerpo de correo
     const mailOptions = {

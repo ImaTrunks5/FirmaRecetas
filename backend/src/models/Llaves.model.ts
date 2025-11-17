@@ -8,7 +8,7 @@ export class Llaves extends Model{
   declare salt_kdf: Buffer;
   declare privKey_iv: Buffer;
   declare privKey_tag: Buffer;
-  declare privKey_ciphertext: Buffer;
+  declare privKey_ciphertext: string;
   declare hash_clave_firma: string | null;
 }
 
@@ -22,6 +22,7 @@ Llaves.init(
     id_usuario: {
         type: DataTypes.INTEGER.UNSIGNED,
         allowNull:false,
+        unique: true,
         references: {
             model: 'usuario',
             key: 'id_usuario',

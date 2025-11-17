@@ -1,3 +1,4 @@
+import { Llaves } from "../models";
 import argon2 from 'argon2';
 import crypto from 'crypto';
 
@@ -37,6 +38,13 @@ function cifrarAESGCM(clave32B: Buffer, datosClaroBuffer: Buffer) {
   return { iv, textoCifrado, etiqueta };
 }
 
+function descifrarAESGCM(clave32B: Buffer, ciphertextBuffer: Buffer, iv: Buffer, tag: Buffer): Buffer {
+    const descifrador = crypto.createDecipheriv('aes-256-gcm', clave32B, iv);
+    descifrador.setAuthTag(tag);
+    const datosClaro = Buffer.concat([descifrador.update(ciphertextBuffer), descifrador.final()]);
+    return datosClaro; 
+}
+
 
 export async function generarDatosLlave(password_firma: string){
     const { llavePublicaPEM, llavePrivadaPEM } = generarParLlavesECC_P256();
@@ -62,4 +70,20 @@ export async function generarDatosLlave(password_firma: string){
         privKey_ciphertext: textoCifrado.toString('hex'),
         hash_clave_firma: hash_contrasena_firma
     };
+}
+
+export async function descifrarLlavePrivada(password_firma: string, llave: Llaves): Promise<string> {
+    const salBuffer = llave.salt_kdf;
+    const kek = await derivarKEK_Argon2id(password_firma, salBuffer);
+    const iv = llave.privKey_iv;
+    const tag = llave.privKey_tag;
+    const ciphertext = Buffer.from(llave.privKey_ciphertext, 'hex');
+
+    try {
+        const llavePrivadaBuffer = descifrarAESGCM(kek, ciphertext, iv, tag);
+        return llavePrivadaBuffer.toString('utf8');
+    } catch (e: unknown) {
+        console.error("Error durante el descifrado: MAC mismatch o datos corruptos.", e);
+        throw new Error("Contraseña de firma incorrecta o datos criptográficos corruptos.");
+    }
 }

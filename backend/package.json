@@ -29,7 +29,9 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.10.0",
     "@types/nodemailer": "^7.0.3",
+    "@types/qrcode": "^1.5.6",
     "nodemon": "^3.1.10",
+    "qrcode": "^1.5.4",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }

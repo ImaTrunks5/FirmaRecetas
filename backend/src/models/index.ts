@@ -15,6 +15,7 @@ Usuario.hasOne(Medico, {
 
 Medico.belongsTo(Usuario, {
   foreignKey: 'id_usuario',
+  as: 'usuario'
 });
 
 // Relaciones Usuario-Farmacia
@@ -31,6 +32,7 @@ Farmacia.belongsTo(Usuario, {
 Usuario.hasOne(Llaves, {
   foreignKey: 'id_usuario',
   onDelete: 'CASCADE',
+  as: 'llave'
 });
 
 Llaves.belongsTo(Usuario, {
@@ -38,17 +40,18 @@ Llaves.belongsTo(Usuario, {
 });
 
 // Relaciones Medico-Recetas
-Medico.hasOne(Recetas, {
+Medico.hasMany(Recetas, {
   foreignKey: 'id_medico',
   onDelete: 'CASCADE',
 });
 
 Recetas.belongsTo(Medico, {
   foreignKey: 'id_medico',
+  as: 'medico'
 });
 
 // Relaciones Recetas-Medicamentos
-Recetas.hasOne(Medicamentos, {
+Recetas.hasMany(Medicamentos, {
   foreignKey: 'id_recetas',
   onDelete: 'CASCADE',
 });
@@ -58,7 +61,7 @@ Medicamentos.belongsTo(Recetas, {
 });
 
 // Relaciones Medicamentos-Despacho
-Medicamentos.hasOne(Despacho, {
+Medicamentos.hasMany(Despacho, {
   foreignKey: 'id_medicamentos',
   onDelete: 'CASCADE',
 });
@@ -78,7 +81,7 @@ Despacho.belongsTo(Farmacia, {
 });
 
 // Relaciones Paciente-Recetas
-Paciente.hasOne(Recetas, {
+Paciente.hasMany(Recetas, {
   foreignKey: 'id_paciente',
   onDelete: 'CASCADE',
 });

@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { sequelize } from '../config/database';
 import { Paciente } from '../models';
 
-export class ControladorAuthFarmacia {
+export class ControladorAuthPaciente {
   async registrar(req: Request, res: Response) {
     const {
       nombre,
@@ -75,4 +75,4 @@ export class ControladorAuthFarmacia {
   }
 }
 
-export default new ControladorAuthFarmacia();
+export default new ControladorAuthPaciente();
