@@ -6,6 +6,7 @@ import { Recetas } from './Recetas.model';
 import { Despacho } from './Despacho.model';
 import { Medicamentos } from './Medicamentos.model';
 import { Paciente } from './Paciente.model';
+import { Vinculo } from './Vinculo.model';
 
 // Relaciones Usuario-Medico
 Usuario.hasOne(Medico, {
@@ -90,4 +91,24 @@ Recetas.belongsTo(Paciente, {
   foreignKey: 'id_paciente',
 });
 
-export { Usuario, Medico, Farmacia, Llaves, Recetas, Despacho, Medicamentos, Paciente };
+// Relaciones Paciente-Vinculo
+Paciente.hasMany(Vinculo, {
+  foreignKey: 'id_vinculo',
+  onDelete: 'CASCADE',
+});
+
+Vinculo.belongsTo(Paciente, {
+  foreignKey: 'id_vinculo',
+});
+
+// Relaciones Medico-Vinculo
+Medico.hasMany(Vinculo, {
+  foreignKey: 'id_vinculo',
+  onDelete: 'CASCADE',
+});
+
+Vinculo.belongsTo(Medico, {
+  foreignKey: 'id_vinculo',
+});
+
+export { Usuario, Medico, Farmacia, Llaves, Recetas, Despacho, Medicamentos, Paciente, Vinculo };
