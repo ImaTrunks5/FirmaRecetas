@@ -1,15 +1,20 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { sequelize } from '../config/database';
 import { Firmar, generarJSON, generarQR } from '../utils/firmaDigital.util';
 import { Llaves, Recetas, Medicamentos } from '../models';
 import { descifrarLlavePrivada } from '../utils/llaves.util';
+import { CustomRequest } from '../middleware/auth.middleware';
 
 const ESTADO_POR_DEFECTO = "VI";
 
 export class GenerarReceta{
-    async registrarReceta(req: Request, res: Response) {
-        const id_medico = (req as any).userData.entidad;
-        const id_usuario = (req as any).userData.id;
+    async registrarReceta(req: CustomRequest, res: Response) {
+        if (!req.userData) {
+            return res.status(401).json({ message: 'Error de autenticación. Datos de usuario faltantes.' });
+        }
+
+        const id_medico = req.userData.entidad;
+        const id_usuario = req.userData.id;
 
         const {
             id_paciente,
@@ -39,7 +44,9 @@ export class GenerarReceta{
 
         const tx = await sequelize.transaction();
         try {
-            const fecha_expedicion = new Date().toISOString();
+            const fecha = new Date();
+            fecha.setMilliseconds(0);
+            const fecha_expedicion = fecha.toISOString();
             const folio = crypto.randomUUID();
 
             // Estandarizando medicamentos
@@ -91,7 +98,7 @@ export class GenerarReceta{
                 presion,
                 oxigenacion,
                 firma_digital,
-                ESTADO_POR_DEFECTO
+                estado: ESTADO_POR_DEFECTO
             },{ transaction: tx });
 
             const medicamentosInsert = medicamentos_a_firmar.map((m: any) => ({
@@ -103,7 +110,6 @@ export class GenerarReceta{
             await Medicamentos.bulkCreate(medicamentosInsert, { transaction: tx });
 
             const codigoQR = await generarQR(folio);
-            
     
             await tx.commit();
             return res.status(201).json({ message: 'Registro de receta exitoso.' });

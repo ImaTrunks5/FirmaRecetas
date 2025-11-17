@@ -52,12 +52,12 @@ Recetas.belongsTo(Medico, {
 
 // Relaciones Recetas-Medicamentos
 Recetas.hasMany(Medicamentos, {
-  foreignKey: 'id_recetas',
+  foreignKey: 'id_receta',
   onDelete: 'CASCADE',
 });
 
 Medicamentos.belongsTo(Recetas, {
-  foreignKey: 'id_recetas',
+  foreignKey: 'id_receta',
 });
 
 // Relaciones Medicamentos-Despacho

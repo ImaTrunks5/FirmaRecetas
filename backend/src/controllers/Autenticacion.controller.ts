@@ -52,6 +52,9 @@ export const iniciarSesion = async (req: Request, res: Response) => {
       return res.status(500).json({ mensaje: 'Error: Entidad (Médico/Farmacia) no encontrada para este usuario.' });
     }
     
+    const secret = process.env.JWT_SECRET as string;
+    console.log('Firma con Secret:', secret); // Imprime el valor para verificar
+
 
     const token = jwt.sign(
       { 

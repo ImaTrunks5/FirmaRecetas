@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sequelize } from '../config/database';
 import { Paciente } from '../models';
+import { CustomRequest } from '../middleware/auth.middleware';
 
 export class ControladorAuthPaciente {
   async registrar(req: Request, res: Response) {
@@ -58,7 +59,7 @@ export class ControladorAuthPaciente {
         },
         { transaction: tx },
       );
-       //Aqui se hace el firmado de la receta
+       // Registrar relacion de medico - paciente
       await tx.commit();
       return res.status(201).json({ message: 'Registro de paciente exitoso.' });
     } catch (error: unknown) {

@@ -23,7 +23,7 @@ Paciente.init(
         type: DataTypes.STRING(100),
         allowNull: false,
     },
-    fecha_nacimeinto: {
+    fecha_nacimiento: {
         type: DataTypes.DATE,
         allowNull: false,
     },

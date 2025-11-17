@@ -75,10 +75,15 @@ export class ControladorAuthFarmacia {
       const datosLlave = await generarDatosLlave(password_firma);
       await Llaves.create(
         {
-          id_usuario: usuario.id_usuario,
-          ...datosLlave
+            id_usuario: usuario.id_usuario,
+            llave_publica: datosLlave.llavePublicaPEM,
+            salt_kdf: datosLlave.salt_kdf,
+            privKey_iv: datosLlave.privKey_iv,
+            privKey_tag: datosLlave.privKey_tag,
+            privKey_ciphertext: datosLlave.privKey_ciphertext,
+            hash_clave_firma: datosLlave.hash_clave_firma,
         },
-        { transaction: tx},
+        { transaction: tx },
       );
 
       try {

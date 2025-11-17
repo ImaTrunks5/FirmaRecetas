@@ -50,8 +50,8 @@ export async function generarDatosLlave(password_firma: string){
     const { llavePublicaPEM, llavePrivadaPEM } = generarParLlavesECC_P256();
     
     // Derivando clave de cifrado desde la contraseña de firma y cifrar privada
-    const sal_kdf = crypto.randomBytes(LONG_SAL_KDF);
-    const kek = await derivarKEK_Argon2id(password_firma, sal_kdf);
+    const salt_kdf = crypto.randomBytes(LONG_SAL_KDF);
+    const kek = await derivarKEK_Argon2id(password_firma, salt_kdf);
     const { iv, textoCifrado, etiqueta } = cifrarAESGCM(kek,Buffer.from(llavePrivadaPEM, 'utf8'));
 
     // Generando verificador de contraseña de firma
@@ -64,7 +64,7 @@ export async function generarDatosLlave(password_firma: string){
 
     return {
         llavePublicaPEM,
-        sal_kdf,
+        salt_kdf,
         privKey_iv: iv,
         privKey_tag: etiqueta,
         privKey_ciphertext: textoCifrado.toString('hex'),

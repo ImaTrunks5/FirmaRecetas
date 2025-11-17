@@ -50,7 +50,7 @@ CREATE TABLE llaves (
     privkey_iv VARBINARY(12) NOT NULL,
     privkey_tag VARBINARY(16) NOT NULL,
     privkey_ciphertext TEXT NOT NULL,
-    hash_clave_firma VARCHAR(512) NULL,
+    hash_clave_firma VARCHAR(512) NOT NULL,
 
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB;

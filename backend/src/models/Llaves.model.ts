@@ -50,6 +50,7 @@ Llaves.init(
     },
     hash_clave_firma: {
       type: DataTypes.STRING(512),
+      allowNull: false
     },
     
   },

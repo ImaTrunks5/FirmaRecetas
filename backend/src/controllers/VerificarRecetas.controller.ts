@@ -16,8 +16,7 @@ export class VerificarRecetas {
                 where: {folio},
                 include: [
                     { 
-                        model: Medicamentos,
-                        as: 'medicamentos' 
+                        model: Medicamentos
                     },
                     {
                         model: Medico,
@@ -47,9 +46,9 @@ export class VerificarRecetas {
                return res.status(404).json({ valido: false, message: 'Receta no encontrada.' });
             }
 
-            const medicamentos_receta = receta.medicamentos.map((m: any) => ({
+            const medicamentos_receta = receta.Medicamentos.map((m: any) => ({
                 nombre_medicamento: m.nombre_medicamento,
-                especificaciones: m.especificaciones || '', 
+                especificaciones: m.especificaciones, 
                 cantidad: m.cantidad
             })).sort((a: any, b: any) => a.nombre_medicamento.localeCompare(b.nombre_medicamento));
 
@@ -78,7 +77,7 @@ export class VerificarRecetas {
                  return res.status(401).json({ valido: false, message: 'Firma inválida. La receta fue alterada.' });
             }
 
-        } catch(err){
+        } catch(err){1
             console.error('Error al verificar receta:', err);
             return res.status(500).json({ message: 'Error interno del servidor.', valido: false });
         }

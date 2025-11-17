@@ -33,7 +33,7 @@ export class ControladorActivacion {
                     {
                         where: {
                             id_usuario: userId,
-                            estatus_cuenta: 'P',
+                            estatus_cuenta: 'I',
                         },
                         transaction: tx,
                     },
