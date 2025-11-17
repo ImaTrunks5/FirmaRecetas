@@ -5,7 +5,7 @@ import RegistrarUsuarioView from './views/RegistrarUsuarioView.vue';
 import InterfazDeUsuarioView from './views/InterfazDeUsuarioView.vue';
 import VerRecetas from './components/recetas/VerRecetas.vue';
 const routes = [
-  { path: '/', component: IniciarSesionView },
+  { path: '/', name: 'iniciarSesion', component: IniciarSesionView },
   { path: '/registro', name: 'registro', component: RegistrarUsuarioView },
   {
     path: '/inicio',
