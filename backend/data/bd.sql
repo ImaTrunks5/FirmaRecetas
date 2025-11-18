@@ -106,7 +106,7 @@ CREATE TABLE medicamentos (
     nombre_medicamento VARCHAR(100) NOT NULL,
     especificaciones VARCHAR(255) NOT NULL,
     cantidad INT NOT NULL,
-
+    estatus ENUM('S','SP','NS') NOT NULL, -- Surtido / No surtido / Surtido Parcial
     FOREIGN KEY (id_receta) REFERENCES recetas(id_receta)
 ) ENGINE=InnoDB;
 
