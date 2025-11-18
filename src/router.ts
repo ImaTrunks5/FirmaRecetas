@@ -4,6 +4,7 @@ import IniciarSesionView from './views/IniciarSesionView.vue';
 import RegistrarUsuarioView from './views/RegistrarUsuarioView.vue';
 import InterfazDeUsuarioView from './views/InterfazDeUsuarioView.vue';
 import VerRecetas from './components/recetas/VerRecetas.vue';
+import CrearRecetas from './components/recetas/crearRecetas/CrearRecetas.vue';
 const routes = [
   { path: '/', name: 'iniciarSesion', component: IniciarSesionView },
   { path: '/registro', name: 'registro', component: RegistrarUsuarioView },
@@ -13,8 +14,14 @@ const routes = [
     component: InterfazDeUsuarioView,
     children: [
       {
-        path: 'recetas',
+        path: 'verRecetas',
+        name: 'Ver Recetas',
         component: VerRecetas,
+      },
+      {
+        path: 'crearReceta',
+        name: 'Crear Receta',
+        component: CrearRecetas,
       },
     ],
   },

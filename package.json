@@ -17,6 +17,8 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.17",
+    "jsonwebtoken": "^9.0.2",
+    "jwt-decode": "^4.0.0",
     "lucide-vue-next": "^0.553.0",
     "tailwindcss": "^4.1.17",
     "vue": "^3.5.22",

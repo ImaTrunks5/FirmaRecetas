@@ -6,6 +6,7 @@ import { connectDB } from './config/database';
 import autenticacionRoutes from './routes/Autenticacion.routes';
 import registrarRoutes from './routes/Registros.routes';
 import recetasRoutes from './routes/Recetas.routes';
+import medicoRoutes from './routes/Medico.routes';
 dotenv.config();
 
 const app = express();
@@ -19,7 +20,7 @@ app.use(express.json());
 app.use('/autenticacion', autenticacionRoutes);
 app.use('/registro', registrarRoutes);
 app.use('/recetas', recetasRoutes);
-
+app.use('/medico', medicoRoutes);
 // Inicio de servidor
 
 app.listen(PORT, async () => {
