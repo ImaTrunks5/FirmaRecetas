@@ -36,6 +36,10 @@ Medicamentos.init(
         type: DataTypes.INTEGER.UNSIGNED,
         allowNull: false,
     },
+    estatus: {
+        type: DataTypes.ENUM('S', 'SP', 'NS'),
+        allowNull: false,
+    },
     
   },
   {
