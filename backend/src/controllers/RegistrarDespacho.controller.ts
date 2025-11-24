@@ -1,10 +1,9 @@
 import { Response } from 'express';
 import { sequelize } from '../config/database';
 import { CustomRequest } from '../middleware/auth.middleware';
-import { Medicamentos, Recetas, Despacho, Llaves } from '../models';
-import { Firmar } from '../utils/firmaDigital.util';
+import { Medicamentos, Recetas, Despacho, Llaves, Inventario } from '../models';
+import { Firmar, generarJSON } from '../utils/firmaDigital.util';
 import { descifrarLlavePrivada } from '../utils/llaves.util';
-import { generarJSON } from '../utils/firmaDigital.util';
 import { Op } from 'sequelize';
 
 export class DespachoMedicamentos {
@@ -34,27 +33,29 @@ export class DespachoMedicamentos {
         }
 
         try {
-            // Consultando receta
             const recetaDB = await Recetas.findByPk(id_receta, { attributes: ['estado'] }) as any;
             if (!recetaDB) return res.status(404).json({ message: 'Receta no encontrada.' });
             
-            // Validación si esta vigente
             if (recetaDB.estado !== 'VI') { 
                 return res.status(403).json({ message: `La receta no está vigente (Estado: ${recetaDB.estado}).` });
             }
 
-            // Consultando medicamentos de recetas
             const medicamentos_receta = await Medicamentos.findAll({
                 where: { id_receta },
-                attributes: ['id_medicamento', 'cantidad', 'estatus']
+                attributes: ['id_medicamento', 'id_producto', 'cantidad', 'estatus']
             });
+
             if (medicamentos_receta.length === 0) {
                 return res.status(404).json({ message: 'No se encontraron medicamentos para esta receta.' });
             }
 
+            const mapaProducto = new Map<number, number>();
+            medicamentos_receta.forEach(m => {
+                mapaProducto.set(m.get('id_medicamento') as number, m.get('id_producto') as number);
+            });
+
             const idsMedicamentos = medicamentos_receta.map(m => m.get('id_medicamento') as number);
             
-            // Buscando ids_medicamentos en Despacho
             const despachosPrevios = await Despacho.findAll({
                 attributes: [
                     'id_medicamento',
@@ -63,10 +64,12 @@ export class DespachoMedicamentos {
                 where: { id_medicamento: { [Op.in]: idsMedicamentos } },
                 group: ['id_medicamento'],
                 raw: true
-            }) as unknown as { id_medicamento: number, cantidadDespachada: number }[]; 
+            }) as unknown as { id_medicamento: number, cantidadDespachada: string }[]; 
             
-            const despachosMap = new Map(despachosPrevios.map(d => [d.id_medicamento, d.cantidadDespachada]));
-            
+            const despachosMap = new Map(
+                despachosPrevios.map(d => [d.id_medicamento, Number(d.cantidadDespachada || 0)])
+            );
+        
             const medicamentosRecetadosMap = medicamentos_receta.reduce((map, item) => {
                 map.set(item.get('id_medicamento'), item.get({ plain: true }));
                 return map;
@@ -122,7 +125,7 @@ export class DespachoMedicamentos {
                 
                 const llavePrivadaPEM = await descifrarLlavePrivada(password_firma, llaveFarmacia);
                 const fecha_despacho = new Date().toISOString();
-                
+            
                 const datosAFirmar = {
                     id_receta: id_receta,
                     id_farmacia: id_farmacia,
@@ -145,23 +148,37 @@ export class DespachoMedicamentos {
                 }));
                 await Despacho.bulkCreate(despachosInsert, { transaction: tx });
 
+                const actualizacionesInventario = medicamentosAProcesar.map(m => {
+                    const idProductoReal = mapaProducto.get(m.id_medicamento);
+                    
+                    if (!idProductoReal) throw new Error(`Inconsistencia: No se encontró id_producto para medicamento ${m.id_medicamento}`);
+
+                    return Inventario.decrement('stock', { 
+                        by: m.cantidad,
+                        where: { 
+                            id_farmacia: id_farmacia,
+                            id_producto: idProductoReal 
+                        },
+                        transaction: tx
+                    });
+                });
+                await Promise.all(actualizacionesInventario);
+
                 const actualizacionesMedicamentos = medicamentosAProcesar.map(m => {
                     return Medicamentos.update(
-                        { estatus: m.nuevoEstatus }, 
+                        { estatus: m.nuevoEstatus as any }, 
                         { where: { id_medicamento: m.id_medicamento, id_receta: id_receta }, transaction: tx }
                     );
                 });
                 await Promise.all(actualizacionesMedicamentos);
 
                 const todosLosIds = medicamentos_receta.map(m => m.get('id_medicamento') as number); 
-                
                 const estadosFinales = new Map<number, string>();
                 
                 medicamentos_receta.forEach(m => estadosFinales.set(
                     m.get('id_medicamento') as number, 
                     m.get('estatus') as string 
                 ));
-                
                 medicamentosAProcesar.forEach(p => estadosFinales.set(p.id_medicamento, p.nuevoEstatus));
 
                 const sigueVigente = todosLosIds.some(id => {
@@ -171,27 +188,30 @@ export class DespachoMedicamentos {
                 let estadoRecetaFinal = sigueVigente ? 'VI' : 'S';
                 
                 await Recetas.update(
-                    { estado: estadoRecetaFinal },
+                    { estado: estadoRecetaFinal as any },
                     { where: { id_receta: id_receta }, transaction: tx }
                 );
 
                 await tx.commit();
+
                 return res.status(200).json({ 
-                    message: 'Despacho registrado y firmado con éxito.', 
+                    message: 'Despacho registrado, inventario actualizado y firma exitosa.', 
                     estado_receta: estadoRecetaFinal,
                     firma_farmacia: firma_digital_farmacia 
                 });
 
             } catch (error: any) {
                 await tx.rollback();
-                console.error('Error al registrar el despacho:', error);
-                if (error.message.includes('Contraseña incorrecta')) {
+                console.error('Error al registrar el despacho (Transacción):', error);
+                
+                if (error.message && error.message.includes('Contraseña incorrecta')) {
                     return res.status(401).json({ message: 'Contraseña de firma incorrecta.' });
                 }
-                res.status(500).json({ message: 'Error al registrar el despacho.' });
+                
+                res.status(500).json({ message: 'Error interno al registrar el despacho.' });
             }
         } catch (error: any) {
-             console.error('Error de consulta inicial o mapeo:', error);
+             console.error('Error de consulta inicial o lógica:', error);
              res.status(500).json({ message: 'Error al iniciar el proceso de despacho.' });
         }
     }

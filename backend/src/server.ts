@@ -6,9 +6,11 @@ import { connectDB } from './config/database';
 import autenticacionRoutes from './routes/Autenticacion.routes';
 import registrarRoutes from './routes/Registros.routes';
 import recetasRoutes from './routes/Recetas.routes';
-import consultarRoutes from './routes/Consultar.routes';
 import EditarRoutes from './routes/Editar.routes';
 import medicoRoutes from './routes/Medico.routes';
+import pacienteRoutes from './routes/Paciente.routes';
+import catalogoRoutes from './routes/Catalogo.routes';
+import despachoRoutes from './routes/Despacho.routes';
 dotenv.config();
 
 const app = express();
@@ -22,9 +24,11 @@ app.use(express.json());
 app.use('/autenticacion', autenticacionRoutes);
 app.use('/registro', registrarRoutes);
 app.use('/recetas', recetasRoutes);
-app.use('/consultar', consultarRoutes);
 app.use('/editar', EditarRoutes);
 app.use('/medico', medicoRoutes);
+app.use('/paciente', pacienteRoutes);
+app.use('/catalogo', catalogoRoutes);
+app.use('/despacho', despachoRoutes);
 // Inicio de servidor
 
 app.listen(PORT, async () => {

@@ -5,6 +5,7 @@ enum RolUsuario {
   Medico = 'M',
   Farmacia = 'F',
   Admin = 'A',
+  Paciente = 'P',
 }
 
 enum EstadoUsuario {

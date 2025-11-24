@@ -38,11 +38,11 @@ Despacho.init(
         allowNull: false,
     },
     fecha: {
-        type: DataTypes.INTEGER.UNSIGNED,
+        type: DataTypes.DATE,
         allowNull: false,
     },
     firma_digital: {
-        type: DataTypes.INTEGER.UNSIGNED,
+        type: DataTypes.STRING(500),
         allowNull: false,
     },
   },

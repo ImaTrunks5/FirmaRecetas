@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import jwt, { JwtPayload } from 'jsonwebtoken';
 
 interface TokenPayload {
     id: number;
@@ -8,7 +8,7 @@ interface TokenPayload {
 }
 
 export interface CustomRequest extends Request {
-    userData?: TokenPayload; 
+    userData?: TokenPayload; 
 }
 
 export const verificarToken = (req: CustomRequest, res: Response, next: NextFunction) => {
@@ -44,6 +44,35 @@ export const verificarToken = (req: CustomRequest, res: Response, next: NextFunc
 
         next();
     } catch (error) {
-        return res.status(401).json({ message: 'Token inválido o expirado. Vuelva a iniciar sesión.' + error });
+        return res.status(401).json({ message: 'Token inválido o expirado. Vuelva a iniciar sesión. ' + error });
+    }
+}
+
+export const verificarTokenRecuperacion = (req: CustomRequest, res: Response, next: NextFunction) => {
+    const token = req.body?.token || req.headers.authorization?.split(' ')[1]; 
+    
+    if (!token) {
+        return res.status(401).json({ message: 'Token de recuperación no proporcionado.' });
+    }
+
+    const JWT_SECRET_REC = process.env.JWT_ACTIVATION_SECRET;
+
+    if (!JWT_SECRET_REC) {
+        console.error("Error: JWT_ACTIVATION_SECRET no está definido.");
+        return res.status(500).json({ message: 'Error interno de configuración.' });
+    }
+
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET_REC) as unknown as JwtPayload;
+
+        if (!decoded.id) {
+             return res.status(401).json({ message: 'Token de recuperación inválido: ID de usuario faltante.' });
+        }
+        
+        req.userData = { id: decoded.id } as any; 
+
+        next();
+    } catch (error) {
+        return res.status(401).json({ message: 'Token de recuperación inválido o expirado.' });
     }
 };

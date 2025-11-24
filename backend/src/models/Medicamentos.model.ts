@@ -1,12 +1,19 @@
 import { DataTypes, Model} from 'sequelize';
 import { sequelize } from '../config/database'; 
 
+enum ENUM_MEDICAMENTOS{
+  Surtido = 'S',
+  No_Surtido = 'NS',
+  Surtido_Parcial = 'SP',
+}
+
 export class Medicamentos extends Model{
   declare id_medicamento: number;
   declare id_receta: number;
-  declare nombre_medicamento: string;
-  declare especificaciones: string;
+  declare id_producto: number;
   declare cantidad: number;
+  declare especificaciones: string;
+  declare estatus: ENUM_MEDICAMENTOS;
 }
 
 Medicamentos.init(
@@ -21,20 +28,24 @@ Medicamentos.init(
         allowNull: false,
         references: {
             model: 'recetas',
-            key: 'id_recetas',
+            key: 'id_receta',
         },
     },
-    nombre_medicamento: {
-        type: DataTypes.STRING(100),
+    id_producto: {
+        type: DataTypes.INTEGER.UNSIGNED,
         allowNull: false,
-    },
-    especificaciones: {
-        type: DataTypes.STRING(255),
-        allowNull: false,
+        references: {
+            model: 'catalogo_medicamentos',
+            key: 'id_producto',
+        },
     },
     cantidad: {
         type: DataTypes.INTEGER.UNSIGNED,
         allowNull: false,
+    },
+    especificaciones: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
     },
     estatus: {
         type: DataTypes.ENUM('S', 'SP', 'NS'),

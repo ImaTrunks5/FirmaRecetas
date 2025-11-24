@@ -6,10 +6,10 @@ export class Llaves extends Model{
   declare id_usuario: number;
   declare llave_publica: string;
   declare salt_kdf: Buffer;
-  declare privKey_iv: Buffer;
-  declare privKey_tag: Buffer;
-  declare privKey_ciphertext: string;
-  declare hash_clave_firma: string | null;
+  declare privkey_iv: Buffer;
+  declare privkey_tag: Buffer;
+  declare privkey_ciphertext: string;
+  declare hash_clave_firma: string;
 }
 
 Llaves.init(
@@ -36,15 +36,15 @@ Llaves.init(
       type: DataTypes.BLOB('tiny'),
       allowNull: false,
     },
-    privKey_iv: {
+    privkey_iv: {
       type: DataTypes.BLOB('tiny'),
       allowNull: false,
     },
-    privKey_tag: {
+    privkey_tag: {
       type: DataTypes.BLOB('tiny'),
       allowNull: false,
     },
-    privKey_ciphertext: {
+    privkey_ciphertext: {
       type: DataTypes.TEXT,
       allowNull: false,
     },

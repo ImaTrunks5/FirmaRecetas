@@ -3,13 +3,14 @@ import { sequelize } from '../config/database';
 
 export class Paciente extends Model{
   declare id_paciente: number;
+  declare id_usuario: number | null;
   declare nombre_completo: string;
   declare fecha_nacimiento: Date;
   declare CURP: string;
   declare email: string;
-  declare peso: number | null;
-  declare estatura: number | null;
-  declare alergias: string | null;
+  declare peso: number;
+  declare estatura: number;
+  declare alergias: string;
 }
 
 Paciente.init(
@@ -19,12 +20,21 @@ Paciente.init(
       autoIncrement: true,
       primaryKey: true,
     },
+    id_usuario: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: true,
+        defaultValue: null,
+        references: {
+            model: 'usuario',
+            key: 'id_usuario',
+        },
+    },
     nombre_completo: {
         type: DataTypes.STRING(100),
         allowNull: false,
     },
     fecha_nacimiento: {
-        type: DataTypes.DATE,
+        type: DataTypes.DATEONLY,
         allowNull: false,
     },
     CURP: {
@@ -35,6 +45,9 @@ Paciente.init(
         type: DataTypes.STRING(100),
         allowNull: false,
         unique: false,
+        validate: {
+          isEmail: true
+        }
     },
     peso: {
       type: DataTypes.FLOAT,
@@ -52,8 +65,8 @@ Paciente.init(
   },
   {
     sequelize,
-    modelName: 'Pacientes',
-    tableName: 'pacientes',
+    modelName: 'Paciente',
+    tableName: 'paciente',
     timestamps: false,
     freezeTableName: true,
   },

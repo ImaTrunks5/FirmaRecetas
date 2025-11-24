@@ -26,21 +26,22 @@ export function Verificar(llavePublicaPEM: string, datos: string, firmaDigital: 
 
 export async function generarQR(folio: string): Promise<string> {
     const url = `https://localhost:4000/recetas/verificar?folio=${folio}`;
-    const qrPayload = JSON.stringify({
-        f: url
-    });
-    try{
-        const qrCode = await QRCode.toDataURL(qrPayload, {
+    try {
+        const qrCode = await QRCode.toDataURL(url, {
             errorCorrectionLevel: 'H',
             type: 'image/png',
             margin: 2,
-            scale: 8
+            scale: 8,
+            color: {
+                dark: '#000000',
+                light: '#ffffff'
+            }
         });
 
         return qrCode;
 
-    }catch(err){
-        console.error('Error al generar QR para folio:', folio, err);
-        throw new Error('Fallo la generación del código QR.');
+    } catch (err) {
+        console.error('Error crítico al generar QR para folio:', folio, err);
+        throw new Error('Falló la generación del código QR.');
     }
 }

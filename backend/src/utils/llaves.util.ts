@@ -65,9 +65,9 @@ export async function generarDatosLlave(password_firma: string){
     return {
         llavePublicaPEM,
         salt_kdf,
-        privKey_iv: iv,
-        privKey_tag: etiqueta,
-        privKey_ciphertext: textoCifrado.toString('hex'),
+        privkey_iv: iv,
+        privkey_tag: etiqueta,
+        privkey_ciphertext: textoCifrado.toString('hex'),
         hash_clave_firma: hash_contrasena_firma
     };
 }
@@ -75,9 +75,9 @@ export async function generarDatosLlave(password_firma: string){
 export async function descifrarLlavePrivada(password_firma: string, llave: Llaves): Promise<string> {
     const salBuffer = llave.salt_kdf;
     const kek = await derivarKEK_Argon2id(password_firma, salBuffer);
-    const iv = llave.privKey_iv;
-    const tag = llave.privKey_tag;
-    const ciphertext = Buffer.from(llave.privKey_ciphertext, 'hex');
+    const iv = llave.privkey_iv;
+    const tag = llave.privkey_tag;
+    const ciphertext = Buffer.from(llave.privkey_ciphertext, 'hex');
 
     try {
         const llavePrivadaBuffer = descifrarAESGCM(kek, ciphertext, iv, tag);
