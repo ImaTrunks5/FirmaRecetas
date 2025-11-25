@@ -24,7 +24,7 @@ export function Verificar(llavePublicaPEM: string, datos: string, firmaDigital: 
     return verificar.verify(llavePublicaPEM, firmaDigital, 'base64');
 }
 
-export async function generarQR(folio: string): Promise<string> {
+export async function generarQRrecetas(folio: string): Promise<string> {
     const url = `https://localhost:4000/recetas/verificar?folio=${folio}`;
     try {
         const qrCode = await QRCode.toDataURL(url, {
@@ -42,6 +42,28 @@ export async function generarQR(folio: string): Promise<string> {
 
     } catch (err) {
         console.error('Error crítico al generar QR para folio:', folio, err);
+        throw new Error('Falló la generación del código QR.');
+    }
+}
+
+export async function generarQRticket(id: number): Promise<string> {
+    const url = `https://localhost:4000/ticket/verificar?id=${id}`;
+    try {
+        const qrCode = await QRCode.toDataURL(url, {
+            errorCorrectionLevel: 'H',
+            type: 'image/png',
+            margin: 2,
+            scale: 8,
+            color: {
+                dark: '#000000',
+                light: '#ffffff'
+            }
+        });
+
+        return qrCode;
+
+    } catch (err) {
+        console.error('Error crítico al generar QR para folio:', id, err);
         throw new Error('Falló la generación del código QR.');
     }
 }

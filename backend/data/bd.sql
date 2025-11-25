@@ -136,18 +136,27 @@ CREATE TABLE inventario_farmacia (
     FOREIGN KEY (id_producto) REFERENCES catalogo_medicamentos(id_producto)
 ) ENGINE=InnoDB;
 
+-- TICKET
+DROP TABLE IF EXISTS ticket;
+CREATE TABLE ticket (
+    id_ticket INT PRIMARY KEY AUTO_INCREMENT,
+    id_farmacia INT NOT NULL,
+    folio VARCHAR(36) UNIQUE NOT NULL,
+    fecha DATETIME NOT NULL,
+    firma_digital VARCHAR(500) NOT NULL,
+
+    FOREIGN KEY (id_farmacia) REFERENCES farmacia(id_farmacia)
+) ENGINE=InnoDB;
+
 -- DESPACHO
 DROP TABLE IF EXISTS despacho;
 CREATE TABLE despacho (
     id_despacho INT PRIMARY KEY AUTO_INCREMENT,
+    id_ticket INT NOT NULL,
     id_medicamento INT NOT NULL,
-    id_farmacia INT NOT NULL,
     cantidad INT NOT NULL,
-    fecha DATETIME NOT NULL,
-    firma_digital VARCHAR(500) NOT NULL,
-
     FOREIGN KEY (id_medicamento) REFERENCES medicamentos(id_medicamento),
-    FOREIGN KEY (id_farmacia) REFERENCES farmacia(id_farmacia)
+    FOREIGN KEY (id_ticket) REFERENCES ticket(id_ticket)
 ) ENGINE=InnoDB;
 
 INSERT INTO catalogo_medicamentos (nombre_medicamento, forma_farmaceutica, concentracion, presentacion) VALUES
@@ -279,8 +288,6 @@ INSERT INTO catalogo_medicamentos (nombre_medicamento, forma_farmaceutica, conce
 ('CLORFENAMINA', 'Solución Inyectable', '10 mg', 'Envase con 5 ampolletas de 1 mL'),
 ('SALBUTAMOL (No listado explícito pero común, agrego por si acaso)', 'Aerosol', '100 mcg', 'Envase con 200 dosis');
 
--- Insertar nuevos medicamentos al Catálogo
--- Usamos INSERT IGNORE para que si alguno ya existe, no marque error y continúe con el siguiente.
 
 INSERT IGNORE INTO catalogo_medicamentos (nombre_medicamento, forma_farmaceutica, concentracion, presentacion) VALUES
 -- GASTROENTEROLOGÍA Y METABOLISMO

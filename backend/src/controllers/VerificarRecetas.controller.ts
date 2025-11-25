@@ -59,8 +59,8 @@ export class VerificarRecetas {
             const datosMedico = receta.medico;
             const datosUsuario = datosMedico?.usuario;
             const datosLlave = datosUsuario?.llave;
-            const listaMedicamentosBD = receta.Medicamentos || receta.medicamentos;
-            const datosPaciente = receta.Paciente || receta.paciente;
+            const listaMedicamentosBD = receta.Medicamentos;
+            const datosPaciente = receta.paciente;
 
             if (!datosLlave || !datosLlave.llave_publica) {
                return res.status(404).json({ valido: false, message: 'El médico no tiene llave pública activa.' });
@@ -68,7 +68,7 @@ export class VerificarRecetas {
 
             const medicamentos_para_firma = listaMedicamentosBD.map((m: any) => ({
                 nombre_medicamento: m.detalle_producto.nombre_medicamento,
-                especificaciones: m.especificaciones, 
+                especificaciones: m.especificaciones,
                 cantidad: m.cantidad
             })).sort((a: any, b: any) => a.nombre_medicamento.localeCompare(b.nombre_medicamento));
 
@@ -91,6 +91,7 @@ export class VerificarRecetas {
 
             if(esValido){
                 const medicamentos_visuales = listaMedicamentosBD.map((m: any) => ({
+                    id_medicamento: m.id_medicamento,
                     nombre: m.detalle_producto.nombre_medicamento,
                     forma: m.detalle_producto.forma_farmaceutica,
                     concentracion: m.detalle_producto.concentracion,

@@ -1,6 +1,6 @@
 import { Response } from 'express';
 import { sequelize } from '../config/database';
-import { Firmar, generarJSON, generarQR } from '../utils/firmaDigital.util';
+import { Firmar, generarJSON, generarQRrecetas } from '../utils/firmaDigital.util';
 import { Llaves, Recetas, Medicamentos, Catalogo } from '../models'; // <--- Agregamos Catalogo
 import { descifrarLlavePrivada } from '../utils/llaves.util';
 import { CustomRequest } from '../middleware/auth.middleware';
@@ -135,7 +135,7 @@ export class GenerarReceta {
 
             await Medicamentos.bulkCreate(medicamentosInsert, { transaction: tx });
 
-            const codigoQR = await generarQR(folio); // Asumo que esto devuelve un base64 o buffer
+            const codigoQR = await generarQRrecetas(folio);
     
             await tx.commit();
             

@@ -3,11 +3,9 @@ import { sequelize } from '../config/database';
 
 export class Despacho extends Model{
   declare id_despacho: number;
+  declare id_ticket: number;
   declare id_medicamento: number;
-  declare id_farmacia: number;
   declare cantidad: number;
-  declare fecha: Date;
-  declare firma_digital: string;
 }
 
 Despacho.init(
@@ -25,31 +23,23 @@ Despacho.init(
             key: 'id_medicamento',
         },
     },
-    id_farmacia: {
+    id_ticket: {
         type: DataTypes.INTEGER.UNSIGNED,
         allowNull: false,
         references: {
-            model: 'farmacia',
-            key: 'id_farmacia',
+            model: 'ticket',
+            key: 'id_ticket',
         },
     },
     cantidad: {
         type: DataTypes.INTEGER.UNSIGNED,
         allowNull: false,
     },
-    fecha: {
-        type: DataTypes.DATE,
-        allowNull: false,
-    },
-    firma_digital: {
-        type: DataTypes.STRING(500),
-        allowNull: false,
-    },
   },
   {
     sequelize,
-    modelName: 'Medicamentos',
-    tableName: 'medicamentos',
+    modelName: 'Despachos',
+    tableName: 'despacho',
     timestamps: false,
     freezeTableName: true,
   },
