@@ -7,7 +7,7 @@ import { Despacho } from './Despacho.model';
 import { Medicamentos } from './Medicamentos.model';
 import { Paciente } from './Paciente.model';
 import { Vinculo } from './Vinculo.model';
-import { Catalogo } from './Catalogo.model'; 
+import { Catalogo } from './Catalogo.model';
 import { Inventario } from './Inventario.model';
 import { Ticket } from './Ticket.model';
 
@@ -44,7 +44,7 @@ Medico.hasMany(Vinculo, { foreignKey: 'id_medico', onDelete: 'CASCADE' });
 Vinculo.belongsTo(Medico, { foreignKey: 'id_medico' });
 
 // Relaciones Recetas - Medicamentos
-Recetas.hasMany(Medicamentos, { foreignKey: 'id_receta', onDelete: 'CASCADE' });
+Recetas.hasMany(Medicamentos, { foreignKey: 'id_receta', onDelete: 'CASCADE', as: 'medicamentos' });
 Medicamentos.belongsTo(Recetas, { foreignKey: 'id_receta' });
 
 // Relacion Medicamentos - Despacho
@@ -71,7 +71,17 @@ Inventario.belongsTo(Farmacia, { foreignKey: 'id_farmacia' });
 Catalogo.hasMany(Inventario, { foreignKey: 'id_producto' });
 Inventario.belongsTo(Catalogo, { foreignKey: 'id_producto' });
 
-export { 
-  Usuario, Medico, Farmacia, Llaves, Recetas, Despacho, Medicamentos,
-  Paciente, Vinculo, Catalogo, Inventario, Ticket
+export {
+  Usuario,
+  Medico,
+  Farmacia,
+  Llaves,
+  Recetas,
+  Despacho,
+  Medicamentos,
+  Paciente,
+  Vinculo,
+  Catalogo,
+  Inventario,
+  Ticket,
 };

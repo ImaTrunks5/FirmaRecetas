@@ -6,8 +6,12 @@ import { verificarToken } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.post('/consultar', verificarToken,ConsultarDespacho.consultar.bind(ConsultarDespacho));
-router.post('/registrar', verificarToken,RegistrarDespacho.registrarDespacho.bind(RegistrarDespacho));
-router.get('/verificar',VerificarDespacho.verificar.bind(VerificarDespacho));
+router.post('/consultar', verificarToken, ConsultarDespacho.consultar.bind(ConsultarDespacho));
+router.post(
+  '/registrar',
+  verificarToken,
+  RegistrarDespacho.registrarDespacho.bind(RegistrarDespacho),
+);
+router.get('/verificar', VerificarDespacho.verificar.bind(VerificarDespacho));
 
 export default router;

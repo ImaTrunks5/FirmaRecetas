@@ -3,6 +3,9 @@ import {
   obtenerMedicoPorIdUsuario,
   obtenerMedicoBasicoPorIdUsuario,
 } from '../controllers/Medico.controller';
+import { verificarToken } from '../middleware/auth.middleware';
+import RegistrarPaciente from '../controllers/RegistroPaciente.controller';
+import VincularPaciente from '../controllers/VincularPacienteMedico.controller';
 
 const router = Router();
 
@@ -19,5 +22,13 @@ router.get('/usuario/:id_usuario', obtenerMedicoPorIdUsuario);
  * @access  Privado (requiere autenticación)
  */
 router.get('/:id_usuario/basico', obtenerMedicoBasicoPorIdUsuario);
+
+router.post(
+  '/registrarPaciente',
+  verificarToken,
+  RegistrarPaciente.registrar.bind(RegistrarPaciente),
+);
+
+router.post('/vincularPaciente', verificarToken, VincularPaciente.vincular.bind(VincularPaciente));
 
 export default router;
