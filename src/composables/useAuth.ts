@@ -1,49 +1,33 @@
-import { ref, computed } from 'vue';
+import type { LoginForm, Usuario } from '@/interfaces/auth.interface';
 import { useRouter } from 'vue-router';
 import { authService } from '@/services/authService';
-import type { LoginForm } from '@/interfaces/auth.interface';
-const usuario = ref(authService.obtenerUsuario());
-const token = ref(authService.obtenerToken());
+import { ref, computed } from 'vue';
+const usuario = ref<Usuario | null>(authService.obtenerUsuario());
+const token = ref<string | null>(authService.obtenerToken());
 
-export function useAuth() {
+export const useAuth = () => {
   const router = useRouter();
 
-  const estaAutenticado = computed(() => authService.estaAutenticado());
-
-  const esAdmin = computed(() => usuario.value?.rol === 'A');
-  const esMedico = computed(() => usuario.value?.rol === 'M');
-  const esFarmacia = computed(() => usuario.value?.rol === 'F');
-
-  const login = async (loginForm: LoginForm) => {
+  const iniciarSesion = async (loginForm: LoginForm) => {
     try {
       const authData = await authService.iniciarSesion(loginForm);
 
-      // Actualizar el estado reactivo
       usuario.value = authData.usuario;
       token.value = authData.token;
 
       return authData;
     } catch (error) {
-      console.error('Error en login:', error);
-      throw error;
+      console.error('Error en iniciarSesion useAuth:', error);
+      throw Error;
     }
   };
 
-  const logout = () => {
+  const cerrarSesion = () => {
     authService.cerrarSesion();
     usuario.value = null;
     token.value = null;
-    router.push({ name: 'login' });
+    router.push({ name: 'iniciarSesion' });
   };
 
-  return {
-    usuario,
-    token,
-    estaAutenticado,
-    esAdmin,
-    esMedico,
-    esFarmacia,
-    login,
-    logout,
-  };
-}
+  return { usuario, token, iniciarSesion, cerrarSesion };
+};

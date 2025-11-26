@@ -32,44 +32,23 @@ import type { LoginForm } from '@/interfaces/auth.interface';
 
 const loginInput = ref<LoginForm | null>(null);
 const router = useRouter();
-const { login } = useAuth();
-
 const cargando = ref(false);
 const error = ref('');
+const { iniciarSesion } = useAuth();
 
 const handleLogin = async () => {
   if (!loginInput.value) return;
-
   cargando.value = true;
   error.value = '';
 
-  // try {
-  //   const authData = await login(loginInput.value);
-
-  //   console.log('Login exitoso:', authData);
-  //   console.log('Usuario ID:', authData.usuario.id);
-  //   console.log('Rol:', authData.usuario.rol);
-  //   console.log('Entidad:', authData.usuario.entidad);
-
-  //   // Redirigir según el rol
-  //   switch (authData.usuario.rol) {
-  //     case 'A':
-  //       router.push({ name: 'adminDashboard' });
-  //       break;
-  //     case 'M':
-  //       router.push({ name: 'interfazPrincipal' });
-  //       break;
-  //     case 'F':
-  //       router.push({ name: 'farmaciaDashboard' });
-  //       break;
-  //     default:
-  //       router.push({ name: 'home' });
-  //   }
-  // } catch (err) {
-  //   error.value = err instanceof Error ? err.message : 'Error al iniciar sesión';
-  //   console.error('Error:', err);
-  // } finally {
-  //   cargando.value = false;
-  // }
+  try {
+    await iniciarSesion(loginInput.value);
+    router.push({ name: 'interfazPrincipal' });
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Error al iniciar sesión';
+    console.error('Error:', err);
+  } finally {
+    cargando.value = false;
+  }
 };
 </script>

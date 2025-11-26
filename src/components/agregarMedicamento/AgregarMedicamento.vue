@@ -66,15 +66,6 @@
 <script lang="ts" setup>
 import { reactive } from 'vue';
 
-import { useAuth } from '@/composables/useAuth';
-
-const { usuario, esAdmin, esMedico } = useAuth();
-
-// Acceder a los datos del usuario
-console.log('ID del usuario:', usuario.value?.id);
-console.log('Rol:', usuario.value?.rol);
-console.log('ID de entidad:', usuario.value?.entidad);
-
 interface Medicamento {
   nombre_medicamento: string;
   especificaciones: string;

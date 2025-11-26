@@ -4,18 +4,18 @@ export interface LoginForm {
 }
 
 export interface TokenPayload {
-  id: number;
-  rol: string;
-  entidad?: number;
+  usuario: Usuario;
   exp: number;
   iat: number;
 }
 
 export interface AuthData {
   token: string;
-  usuario: {
-    id: number;
-    rol: string;
-    entidad?: number;
-  };
+  usuario: Usuario;
+}
+
+export interface Usuario {
+  id: number;
+  rol: string;
+  entidad: number;
 }
