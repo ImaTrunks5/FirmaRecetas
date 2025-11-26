@@ -705,35 +705,3 @@ INSERT IGNORE INTO catalogo_medicamentos (nombre_medicamento, forma_farmaceutica
 ('TAMOXIFENO', 'Tableta', '20 mg', 'Envase con 14 tabletas'),
 ('TRASTUZUMAB', 'Solución Inyectable', '440 mg', 'Frasco ámpula y diluyente');
 
-INSERT INTO `usuario` (`id_usuario`, `email`, `password`, `rol`, `estatus_cuenta`) VALUES
-(1, 'galvan30@live.com.mx', '$2b$12$qw.S11G0ubfjQoZWr7YudupoYMhWmfGt89Slv9YYzwThCWk7i/exu', 'M', 'A'),
-(2, 'diegoyaelgomezgalva2@gmail.com', '$2b$12$WZuEvcs7zRreMdCaSK8fVOt1LjsjOZUpkslFFlyaD3lzTWGhoeli.', 'F', 'A');
-
-INSERT INTO `medico` (`id_medico`, `id_usuario`, `nombre_completo`, `cedula_profesional`, `rfc`, `telefono`) VALUES
-(1, 1, 'Diego Yael Gómez Galván', '1234567', 'GOGD031209J4A', '5516328166');
-
-INSERT INTO `paciente` (`id_paciente`, `id_usuario`, `nombre_completo`, `fecha_nacimiento`, `CURP`, `email`, `peso`, `estatura`, `alergias`) VALUES
-(2, NULL, 'Fernando Sanchez Gómez', '1967-01-30', 'GOSF670130HDFMLNR0', 'galvan30@live.com.mx', 72, 165, 'Frio'),
-(3, NULL, 'Leticia Galvan Benitez', '1966-07-07', 'GABL660707MDFLNR09', 'seifgomez@hotmail.com', 54, 163, 'Negadas');
-
-INSERT INTO `farmacia` (`id_farmacia`, `id_usuario`, `razon_social`, `rfc`, `num_licencia_sanitaria`, `nombre_responsable_sanitario`, `telefono`) VALUES
-(1, 2, 'Mi farmacia SA de CV', 'FARM126709', '123456', 'Diego Yael Gómez Galvan', '5516328166');
-
-INSERT INTO `llaves` (`id_key`, `id_usuario`, `llave_publica`, `salt_kdf`, `privkey_iv`, `privkey_tag`, `privkey_ciphertext`, `hash_clave_firma`) VALUES
-(1, 1, '-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBo/zqCBgwfn8jMdppxIJWy+yTkws\nrtvPz2GxZ58QQKgBsYK1oHkY/blF8bZ2OWiaScabLHylnRaTU/t8Gdx2+Q==\n-----END PUBLIC KEY-----\n', 0x44c0635d2c56c5e95de18cc74be2b3b56e8c7cbe283bb23b2c3242a489b6a7c3, 0x974bc41109fc28f0a3371c4c, 0x4686c59e87ae0fe1743ec84dc6361177, '49f0ba01a7d2a0c4c94fb7be1ed76599df92a66ba523ed7d3d6eba1c032ad74cb54a270c6082d4fb88586d9b59591692321ca4c0a841feade1b70e906d4cc54c21abdb912cc870e8bc00825e056f94ef4f36afd76652ace841b60f7163d58b53161ebd5575a9a356ab320b24af0fa494eb589efa1e4d73612514077f67913d80db65e55a943ce378b4c6292a9366239e0d0e618b3497c559632cebe844b7395c6709f94c5569bbba42f7fcf25c2e10ef622ee76261ebb3bf69b0d1df2bef1457f7aedde6ded8f90a482692790b30a1e536e68ffa904b3b8892fdb6a0370489b9a7fa9e8c72ac9b781e644c55980ac28523', '$argon2id$v=19$m=65536,t=3,p=1$f/fWMGexFreI6TE/n9FfvQ$JckGoBbheoWXskTxoHhh7XBBsE1uOfLYff+vy4PezN0'),
-(2, 2, '-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYrjg2HB1aM7y0tq76ql7xIZezE+4\nJJH+Tylq4MBQuBKs+qU91YlN+NPA3QY4UdqZevLZrgEPSaDeKfjMspRMfw==\n-----END PUBLIC KEY-----\n', 0x3304395aefed24133a1465cbdc742d2ae30e3353567180fe9a1c49efd8a184ab, 0x7dd0213ac2e0c529dbc3f519, 0xc8512121ea8b2cbe529e944fdd9899ab, 'd165c174f47cff41181efcccffdd7768c17cd253dc78ecc2e08ae3e9e7c5aa6b7d8764bd8e896493bb50ff902cc8f2b790c69667aeceeafb6af9622ede487840fa57fba64a8f0204b55c83f5892e29fd10ef056463c260de1f5fb75a5d6626cf63142bdc68a76a5c09822fbdc982a73bed63b5aec9f9ca2624d96f136b030e1289418183f2e67715ccd2bf8c7e54b5664fc090f5ba3d017b4697e8f25355e25d1501a9123fb847ba352317605ae2687bf45a4fe58b87fb577b7ab8031aace77d006bcd8520812b33b38cb0703ea36968f59e3460392bb61bfb2e83b00857256801957c93bb7d7114969a4342cf0012f270', '$argon2id$v=19$m=65536,t=3,p=1$GTDs9B79C4REXRzIf7pODg$U2Igr5G94zBfkhbr5nfYHizM3y6ohyS5qeiLDO5Y0Sw');
-
-INSERT INTO `recetas` (`id_receta`, `id_medico`, `id_paciente`, `folio`, `fecha_expedicion`, `padecimiento`, `temperatura`, `presion`, `oxigenacion`, `firma_digital`, `estado`) VALUES
-(3, 1, 2, 'd7b904f9-ade0-439b-bc1e-8f89927e3009', '2025-11-24 01:02:45', 'Infección respiratoria aguda con fiebre y tos productiva.', 38.5, 120, 96, 'MEMCHzZGe+/hF9yxRKKvUut7/rh0BCpOuXZVi9DakhOrhisCIByCir0IkyhN2E6wQv2K/rNmMKeU32cf1CDnPr5sv3bX', 'VI');
-
-INSERT INTO `inventario_farmacia` (`id_inventario`, `id_farmacia`, `id_producto`, `stock`) VALUES
-(1, 1, 79, 6),
-(2, 1, 11, 5);
-
-INSERT INTO `medicamentos` (`id_medicamento`, `id_receta`, `id_producto`, `cantidad`, `especificaciones`, `estatus`) VALUES
-(3, 3, 79, 1, 'Tomar una tableta cada 8 horas por 7 días. No suspender tratamiento.', 'NS'),
-(4, 3, 11, 2, 'Tomar una tableta cada 6 horas solo en caso de dolor o fiebre mayor a 38°C.', 'NS');
-
-INSERT INTO `vinculo_paciente_medico` (`id_vinculo`, `id_paciente`, `id_medico`) VALUES
-(1, 2, 1),
-(2, 3, 1);
