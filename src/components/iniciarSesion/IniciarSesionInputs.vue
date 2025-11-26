@@ -27,10 +27,7 @@
 </template>
 
 <script lang="ts" setup>
-import { AtSign } from 'lucide-vue-next';
-import { KeyRound } from 'lucide-vue-next';
-import { Eye } from 'lucide-vue-next';
-import { EyeOff } from 'lucide-vue-next';
+import { AtSign, KeyRound, Eye, EyeOff } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 const correo = ref('');

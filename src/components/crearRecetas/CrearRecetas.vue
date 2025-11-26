@@ -29,7 +29,7 @@
               class="w-full bg-blue-inputs rounded-lg pl-2"
             />
           </p>
-          <div class="flex gap-5 max-w-[600px] my-2">
+          <div class="flex gap-2 max-w-[600px] my-2">
             <p class="flex flex-row gap-1 flex-1">
               <strong>Edad:</strong>
               <input
@@ -121,10 +121,10 @@
 <script lang="ts" setup>
 import { ChevronRight, Home, Mail, MapPin, Phone, Plus } from 'lucide-vue-next';
 import { useRoute } from 'vue-router';
-import { generarFecha } from '@/composables/generarFecha';
+import { generarFecha } from '@/helpers/generarFecha';
 import { ref, reactive, onMounted } from 'vue';
-import AgregarMedicamento from '@/components/recetas/crearRecetas/AgregarMedicamento.vue';
-import { authService } from '@/model/iniciarSesion/authService';
+import AgregarMedicamento from '@/components/agregarMedicamento/AgregarMedicamento.vue';
+import { authService } from '@/services/authService';
 
 interface Medicamentos {
   nombre_medicamento: string;

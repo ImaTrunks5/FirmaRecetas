@@ -8,14 +8,6 @@
       <span>Crear Receta</span>
     </button>
 
-    <button
-      @click="$router.push('/inicio/editarReceta')"
-      :class="getLinkClass('/inicio/editarReceta')"
-    >
-      <FilePen />
-      <span>Editar Receta</span>
-    </button>
-
     <button @click="$router.push('/inicio/verRecetas')" :class="getLinkClass('/inicio/verRecetas')">
       <FileText />
       <span>Ver Receta</span>
@@ -32,7 +24,7 @@
 </template>
 
 <script lang="ts" setup>
-import { FileCheck, FilePen, FilePlus, FileText } from 'lucide-vue-next';
+import { FileCheck, FilePlus, FileText } from 'lucide-vue-next';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();

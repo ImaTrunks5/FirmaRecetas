@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { authService } from '@/model/iniciarSesion/authService';
-import type { LoginForm } from '@/model/iniciarSesion/authService';
+import { authService } from '@/services/authService';
+import type { LoginForm } from '@/interfaces/auth.interface';
 const usuario = ref(authService.obtenerUsuario());
 const token = ref(authService.obtenerToken());
 

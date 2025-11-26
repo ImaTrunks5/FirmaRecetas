@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import RegistrarUsuarioInputs from '@/components/registrarUsuario/RegistrarUsuarioInputs.vue';
-import { registrarUsuario } from '@/model/registrarUsuario/registarUsuario';
+import { registrarUsuario } from '@/services/registroService';
 import { useRouter } from 'vue-router';
 
 const registrarInputs = ref<InstanceType<typeof RegistrarUsuarioInputs> | null>(null);

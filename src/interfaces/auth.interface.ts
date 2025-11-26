@@ -1,0 +1,21 @@
+export interface LoginForm {
+  correo: string;
+  contrasena: string;
+}
+
+export interface TokenPayload {
+  id: number;
+  rol: string;
+  entidad?: number;
+  exp: number;
+  iat: number;
+}
+
+export interface AuthData {
+  token: string;
+  usuario: {
+    id: number;
+    rol: string;
+    entidad?: number;
+  };
+}
