@@ -1,4 +1,5 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { CustomRequest } from '../middleware/auth.middleware';
 import { Paciente, Recetas, Medico, Medicamentos, Usuario, Catalogo } from '../models';
 
 // Tipos planos mínimos que usamos después de .get({ plain: true })
@@ -48,17 +49,41 @@ interface RecetaPlana {
 }
 
 export class ConsultarReceta {
-  async consultar(req: Request, res: Response) {
-    // Ahora el folio viene en la URL: /consultar/receta/:folio
+  async consultar(req: CustomRequest, res: Response) {
+    if (!req.userData) {
+      return res
+        .status(401)
+        .json({ message: 'Error de autenticación. Datos de usuario faltantes.' });
+    }
+
+    const { rol, entidad } = req.userData;
     const { folio } = req.params as { folio?: string };
 
     if (!folio) {
       return res.status(400).json({ message: 'Debes proporcionar un folio.' });
     }
 
+    // Solo médico o paciente pueden consultar
+    if (rol !== 'M' && rol !== 'P') {
+      return res.status(403).json({
+        message: 'Solo médicos o pacientes pueden consultar recetas por folio.',
+      });
+    }
+
+    // where dinámico: siempre folio, + id_medico o id_paciente según rol
+    const whereClause: { folio: string; id_medico?: number; id_paciente?: number } = { folio };
+
+    if (rol === 'M') {
+      whereClause.id_medico = entidad;
+    }
+
+    if (rol === 'P') {
+      whereClause.id_paciente = entidad;
+    }
+
     try {
       const recetaDB = await Recetas.findOne({
-        where: { folio },
+        where: whereClause,
         include: [
           {
             model: Paciente,
@@ -93,7 +118,9 @@ export class ConsultarReceta {
       });
 
       if (!recetaDB) {
-        return res.status(404).json({ message: 'Receta no encontrada.' });
+        return res
+          .status(404)
+          .json({ message: 'Receta no encontrada o no pertenece al usuario autenticado.' });
       }
 
       const recetaPlana = recetaDB.get({ plain: true }) as RecetaPlana;

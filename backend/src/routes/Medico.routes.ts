@@ -29,6 +29,6 @@ router.post(
   RegistrarPaciente.registrar.bind(RegistrarPaciente),
 );
 
-router.post('/vincularPaciente', verificarToken, VincularPaciente.vincular.bind(VincularPaciente));
+router.post('/vincular', verificarToken, VincularPaciente.vincular.bind(VincularPaciente));
 
 export default router;
