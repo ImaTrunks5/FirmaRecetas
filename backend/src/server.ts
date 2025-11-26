@@ -12,6 +12,7 @@ import pacienteRoutes from './routes/Paciente.routes';
 import catalogoRoutes from './routes/Catalogo.routes';
 import despachoRoutes from './routes/Despacho.routes';
 import inventarioRoutes from './routes/Inventario.routes';
+import ticketRoutes from './routes/Ticket.routes';
 dotenv.config();
 
 const app = express();
@@ -31,6 +32,7 @@ app.use('/paciente', pacienteRoutes);
 app.use('/catalogo', catalogoRoutes);
 app.use('/despacho', despachoRoutes);
 app.use('/inventario', inventarioRoutes);
+app.use('/ticket', ticketRoutes);
 // Inicio de servidor
 
 app.listen(PORT, async () => {

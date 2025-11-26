@@ -10,5 +10,9 @@ const router = Router();
 router.get('/verificar', VerificarReceta.verificar.bind(VerificarReceta));
 router.post('/generar', verificarToken, GenerarReceta.registrarReceta.bind(GenerarReceta));
 router.post('/consultar', verificarToken, ConsultarRecetas.consultar.bind(ConsultarRecetas));
-router.get('/consultar/receta/:folio', ConsultarReceta.consultar.bind(ConsultarReceta));
+router.get(
+  '/consultar/receta/:folio',
+  verificarToken,
+  ConsultarReceta.consultar.bind(ConsultarReceta),
+);
 export default router;
