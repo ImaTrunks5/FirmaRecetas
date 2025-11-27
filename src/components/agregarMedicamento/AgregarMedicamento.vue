@@ -5,18 +5,23 @@
     @click.self="cerrar"
   >
     <section
-      class="bg-[#E8F2FB] rounded-2xl items-centers gap-5 drop-shadow-xl/60 drop-shadow-[#BCDAEE] shadow-2xl p-5 w-9/12 h-5/6 flex flex-col"
+      class="bg-[#E8F2FB] rounded-2xl items-center gap-5 drop-shadow-xl/60 drop-shadow-[#BCDAEE] shadow-2xl p-5 w-9/12 h-5/6 flex flex-col"
     >
-      <h3 class="text-2xl font-bold text-center">Medicamentos</h3>
+      <h3 class="text-2xl font-bold">Medicamentos</h3>
 
-      <section class="overflow-y-auto flex-1">
-        <button v-for="medicamento in medicamentos" :key="medicamento.id_producto">
+      <section class="overflow-y-auto flex flex-col gap-3.5 items-center">
+        <button
+          v-for="medicamento in medicamentos"
+          :key="medicamento.id_producto"
+          class="bg-white/70 rounded-xl drop-shadow-lg w-3/5 px-3 py-2 hover:bg-blue-inputs/80"
+          @click="agregarMedicamento(medicamento)"
+        >
           {{
             `${medicamento.nombre_medicamento} ${medicamento.concentracion} ${medicamento.forma_farmaceutica} ${medicamento.presentacion}`
           }}
         </button>
       </section>
-      <div class="flex gap-3">
+      <div class="flex gap-3 w-1/2">
         <button
           @click="agregar"
           class="flex-1 bg-blue-1 shadow-blue-1 hover:bg-blue-1/50 text-white font-bold p-1.5 rounded-lg transition-colors"
@@ -30,37 +35,19 @@
           Cancelar
         </button>
       </div>
-      <!-- <div class="flex flex-col gap-4">
-        <label class="block font-semibold mb-1">Nombre del Medicamento</label>
-        <input
-          type="text"
-          v-model="medicamento.nombre_medicamento"
-          placeholder="Ej: Paracetamol"
-          class="w-full px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white/70 rounded-xl drop-shadow-lg"
-          required
-        />
-        <ul class="overflow-y-auto">
-          <button v-for="medicamento in medicamentos" :key="medicamento.id_producto">
-            {{
-              `${medicamento.nombre_medicamento} ${medicamento.concentracion} ${medicamento.forma_farmaceutica} ${medicamento.presentacion}`
-            }}
-          </button>
-        </ul>
-
-
-      </div> -->
     </section>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, reactive } from 'vue';
+import { onMounted, ref } from 'vue';
 import type { Medicamento } from '@/interfaces/medicamentos.interface';
 import { useMedicamento } from '@/composables/useMedicamento';
 
 const { obtenerMedicamentos, medicamentos } = useMedicamento();
 
-onMounted(async () => await obtenerMedicamentos());
+const medicamentosSeleccionados = ref<Medicamento[]>([]);
+
 // Props
 defineProps<{
   modelValue: boolean;
@@ -69,21 +56,23 @@ defineProps<{
 // Emits
 const emit = defineEmits<{
   'update:modelValue': [value: boolean];
-  agregar: [medicamento: Medicamento];
+  agregar: [medicamento: Medicamento[]];
 }>();
 
-const medicamento = reactive<Medicamento>({
-  nombre_medicamento: '',
-  especificaciones: '',
-  cantidad: 0,
-});
+const agregarMedicamento = (medicamento: Medicamento) => {
+  medicamentosSeleccionados.value.push(medicamento);
+};
 
 const agregar = () => {
-  if (medicamento.nombre_medicamento && medicamento.especificaciones && medicamento.cantidad > 0) {
-    emit('agregar', { ...medicamento });
-    limpiar();
+  if (medicamentosSeleccionados.value.length > 0) {
+    // Emitir el array completo
+    emit('agregar', [...medicamentosSeleccionados.value]);
     cerrar();
   }
+};
+
+const limpiar = () => {
+  medicamentosSeleccionados.value = [];
 };
 
 const cerrar = () => {
@@ -91,9 +80,5 @@ const cerrar = () => {
   limpiar();
 };
 
-const limpiar = () => {
-  medicamento.nombre_medicamento = '';
-  medicamento.especificaciones = '';
-  medicamento.cantidad = 0;
-};
+onMounted(async () => await obtenerMedicamentos());
 </script>

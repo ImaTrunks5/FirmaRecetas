@@ -85,10 +85,11 @@
         </div>
 
         <ul class="space-y-2">
-          <li class="flex gap-2" v-for="(medicamento, index) in medicamentos" :key="index">
+          <li class="flex gap-2" v-for="medicamento in medicamentos" :key="medicamento.id_producto">
             <p>
-              {{ medicamento.nombre_medicamento }} {{ medicamento.especificaciones }}
-              {{ medicamento.cantidad }}
+              {{
+                `${medicamento.nombre_medicamento} ${medicamento.concentracion} ${medicamento.forma_farmaceutica} ${medicamento.presentacion}`
+              }}
             </p>
           </li>
         </ul>
@@ -114,7 +115,7 @@
       </footer>
     </article>
 
-    <AgregarMedicamento v-model="mostrarFormulario" @agregar="agregarMedicamento" />
+    <AgregarMedicamento v-model="mostrarFormulario" @agregar="agregarMedicamentos" />
   </section>
 </template>
 
@@ -126,11 +127,7 @@ import { ref, reactive, onMounted } from 'vue';
 import AgregarMedicamento from '@/components/agregarMedicamento/AgregarMedicamento.vue';
 import { useMedico } from '@/composables/useMedico';
 import type { MedicoFronted } from '@/interfaces/medico.interface';
-interface Medicamentos {
-  nombre_medicamento: string;
-  especificaciones: string;
-  cantidad: number;
-}
+import type { Medicamento } from '@/interfaces/medicamentos.interface';
 
 // const route = useRoute();
 const fecha = ref(generarFecha());
@@ -150,12 +147,12 @@ const medico = reactive<MedicoFronted>({
   telefono: '',
 });
 
-const medicamentos = ref<Medicamentos[]>([]);
+const medicamentos = ref<Medicamento[]>([]);
 
 const mostrarFormulario = ref(false);
 
-const agregarMedicamento = (nuevoMed: Medicamentos) => {
-  medicamentos.value.push(nuevoMed);
+const agregarMedicamentos = (medicamentosAgregados: Medicamento[]) => {
+  medicamentos.value = medicamentosAgregados;
 };
 
 const { obtenerDatosMedico } = useMedico();
