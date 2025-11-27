@@ -124,15 +124,15 @@ import { useRoute } from 'vue-router';
 import { generarFecha } from '@/helpers/generarFecha';
 import { ref, reactive, onMounted } from 'vue';
 import AgregarMedicamento from '@/components/agregarMedicamento/AgregarMedicamento.vue';
-import { authService } from '@/services/authService';
-
+import { useMedico } from '@/composables/useMedico';
+import type { MedicoFronted } from '@/interfaces/medico.interface';
 interface Medicamentos {
   nombre_medicamento: string;
   especificaciones: string;
   cantidad: number;
 }
 
-const route = useRoute();
+// const route = useRoute();
 const fecha = ref(generarFecha());
 const contenido = reactive({
   nombre: '',
@@ -142,7 +142,7 @@ const contenido = reactive({
   alergias: '',
 });
 
-const medico = reactive({
+const medico = reactive<MedicoFronted>({
   nombre: '',
   cedula: '',
   direccion: '',
@@ -158,46 +158,11 @@ const agregarMedicamento = (nuevoMed: Medicamentos) => {
   medicamentos.value.push(nuevoMed);
 };
 
-// Función para obtener los datos del médico
-const obtenerDatosMedico = async () => {
-  try {
-    // Obtener el id_usuario desde localStorage o el store de autenticación
-    const idUsuario = authService.obtenerUsuario()?.id; // Ajusta según tu implementación
-
-    if (!idUsuario) {
-      console.error('No se encontró el id_usuario');
-      return;
-    }
-
-    const response = await fetch(`http://localhost:4000/medico/usuario/${idUsuario}`);
-
-    if (!response.ok) {
-      throw new Error('Error al obtener los datos del médico');
-    }
-
-    const data = await response.json();
-
-    if (data.success && data.data) {
-      // Asignar los datos del médico
-      medico.nombre = data.data.nombre_completo;
-      medico.cedula = data.data.cedula_profesional;
-      medico.telefono = data.data.telefono;
-
-      // Asignar datos del usuario si existen
-      if (data.data.usuario) {
-        medico.correo = data.data.usuario.email;
-      }
-
-      // Nota: direccion no está en el modelo actual, lo dejamos vacío por ahora
-      medico.direccion = '';
-    }
-  } catch (error) {
-    console.error('Error al cargar datos del médico:', error);
-  }
-};
+const { obtenerDatosMedico } = useMedico();
 
 // Cargar los datos cuando el componente se monta
-onMounted(() => {
-  obtenerDatosMedico();
+onMounted(async () => {
+  const datos = await obtenerDatosMedico();
+  Object.assign(medico, datos);
 });
 </script>

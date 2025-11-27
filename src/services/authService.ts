@@ -27,7 +27,11 @@ export const authService = {
 
       return {
         token: data.token,
-        usuario: decoded.usuario,
+        usuario: {
+          id: decoded.id,
+          rol: decoded.rol,
+          entidad: decoded.entidad,
+        },
       };
     } catch (error) {
       console.error(error);
@@ -37,16 +41,13 @@ export const authService = {
 
   guardarSesion(token: string, payload: TokenPayload): void {
     localStorage.setItem('token', token);
-    localStorage.setItem('usuarioId', payload.usuario.id.toString());
-    localStorage.setItem('usuarioRol', payload.usuario.rol);
-    localStorage.setItem('entidadId', payload.usuario.entidad.toString());
+    localStorage.setItem('usuarioId', payload.id.toString());
+    localStorage.setItem('usuarioRol', payload.rol);
+    localStorage.setItem('entidadId', payload.entidad.toString());
   },
 
   cerrarSesion(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuarioId');
-    localStorage.removeItem('usuarioRol');
-    localStorage.removeItem('entidadId');
+    localStorage.clear();
   },
 
   obtenerToken(): string | null {
@@ -72,7 +73,7 @@ export const authService = {
     try {
       const decoded = jwtDecode<TokenPayload>(token);
       const expirado = decoded.exp * 1000 > Date.now();
-      console.log({ ahora: Date.now(), exp: decoded.exp });
+      // console.log({ ahora: Date.now(), exp: decoded.exp });
 
       return expirado;
     } catch {

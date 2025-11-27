@@ -4,7 +4,9 @@ export interface LoginForm {
 }
 
 export interface TokenPayload {
-  usuario: Usuario;
+  id: number;
+  rol: string;
+  entidad: number;
   exp: number;
   iat: number;
 }

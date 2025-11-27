@@ -1,7 +1,8 @@
 import type { LoginForm, Usuario } from '@/interfaces/auth.interface';
 import { useRouter } from 'vue-router';
 import { authService } from '@/services/authService';
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
+
 const usuario = ref<Usuario | null>(authService.obtenerUsuario());
 const token = ref<string | null>(authService.obtenerToken());
 
@@ -29,5 +30,10 @@ export const useAuth = () => {
     router.push({ name: 'iniciarSesion' });
   };
 
-  return { usuario, token, iniciarSesion, cerrarSesion };
+  return {
+    usuario,
+    token,
+    iniciarSesion,
+    cerrarSesion,
+  };
 };

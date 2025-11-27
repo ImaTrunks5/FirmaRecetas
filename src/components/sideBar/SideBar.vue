@@ -20,18 +20,26 @@
       <FileCheck />
       <span>Verificar Receta</span>
     </button>
+
+    <button
+      @click="cerrarSesion"
+      class="flex items-center p-5 py-2 gap-2 transition-all duration-200 cursor-pointer text-left w-full text-red-400 hover:bg-red-600/10 rounded-xl"
+    >
+      <LogOut />
+      <span>Cerrar Sesion</span>
+    </button>
   </section>
 </template>
 
 <script lang="ts" setup>
-import { FileCheck, FilePlus, FileText } from 'lucide-vue-next';
+import { FileCheck, FilePlus, FileText, LogOut } from 'lucide-vue-next';
 import { useRoute } from 'vue-router';
-
+import { useAuth } from '@/composables/useAuth';
 const route = useRoute();
-
+const { cerrarSesion } = useAuth();
 const getLinkClass = (path: string) => {
   const baseClass =
-    'flex items-center p-5 py-2 gap-2 transition-all duration-200 cursor-pointer text-left w-full';
+    'flex items-center p-5 py-2 gap-2 transition-all duration-200 cursor-pointer text-left w-full rounded-xl';
   const activeClass =
     'rounded-r-xl bg-gradient-to-l from-blue-400/40 to-transparent backdrop-blur-md shadow-md';
   const inactiveClass = 'hover:bg-blue-400/10';

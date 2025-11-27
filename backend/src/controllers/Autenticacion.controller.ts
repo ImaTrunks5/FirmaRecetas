@@ -88,11 +88,9 @@ export const iniciarSesion = async (req: Request, res: Response) => {
 
     const token = jwt.sign(
       {
-        usuario: {
-          id: usuario.id_usuario,
-          rol: usuario.rol,
-          entidad: id_entidad,
-        },
+        id: usuario.id_usuario,
+        rol: usuario.rol,
+        entidad: id_entidad,
       },
       process.env.JWT_SECRET as string,
       { expiresIn: '2h' },
