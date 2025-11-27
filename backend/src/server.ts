@@ -13,6 +13,7 @@ import catalogoRoutes from './routes/Catalogo.routes';
 import despachoRoutes from './routes/Despacho.routes';
 import inventarioRoutes from './routes/Inventario.routes';
 import ticketRoutes from './routes/Ticket.routes';
+import recetasRoute from './routes/Recetas.routes';
 dotenv.config();
 
 const app = express();
@@ -23,6 +24,9 @@ app.use(cors());
 app.use(express.json());
 
 // Rutas
+
+app.use('/api', recetasRoute);
+
 app.use('/autenticacion', autenticacionRoutes);
 app.use('/registro', registrarRoutes);
 app.use('/recetas', recetasRoutes);
