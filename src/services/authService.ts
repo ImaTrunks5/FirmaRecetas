@@ -73,6 +73,7 @@ export const authService = {
     try {
       const decoded = jwtDecode<TokenPayload>(token);
       const expirado = decoded.exp * 1000 > Date.now();
+      if (!expirado) this.cerrarSesion();
       // console.log({ ahora: Date.now(), exp: decoded.exp });
 
       return expirado;

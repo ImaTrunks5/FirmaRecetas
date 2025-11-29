@@ -28,6 +28,7 @@ interface MedicamentoConDetalle {
   especificaciones: string;
   estatus: string;
   detalle_producto: {
+    id_producto: string;
     nombre_medicamento: string;
     forma_farmaceutica: string;
     concentracion: string;
@@ -98,7 +99,12 @@ export class ConsultarReceta {
               {
                 model: Catalogo,
                 as: 'detalle_producto',
-                attributes: ['nombre_medicamento', 'forma_farmaceutica', 'concentracion'],
+                attributes: [
+                  'nombre_medicamento',
+                  'forma_farmaceutica',
+                  'concentracion',
+                  'id_producto',
+                ],
               },
             ],
           },
@@ -126,39 +132,36 @@ export class ConsultarReceta {
       const recetaPlana = recetaDB.get({ plain: true }) as RecetaPlana;
 
       const respuestaReceta = {
-        folio: recetaPlana.folio,
-        fecha_expedicion: recetaPlana.fecha_expedicion,
-        padecimiento: recetaPlana.padecimiento,
-        signos_vitales: {
+        receta_principales: {
+          folio: recetaPlana.folio,
+          fecha_expedicion: recetaPlana.fecha_expedicion,
+          padecimiento: recetaPlana.padecimiento,
           temperatura: recetaPlana.temperatura,
           presion: recetaPlana.presion,
           oxigenacion: recetaPlana.oxigenacion,
+          estado: recetaPlana.estado,
         },
-        estado: recetaPlana.estado,
 
         paciente: {
-          nombre: recetaPlana.paciente.nombre_completo,
+          nombre_completo: recetaPlana.paciente.nombre_completo,
           edad: calcularEdad(recetaPlana.paciente.fecha_nacimiento),
           fecha_nacimiento: recetaPlana.paciente.fecha_nacimiento,
-          datos_clinicos: {
-            peso: recetaPlana.paciente.peso,
-            estatura: recetaPlana.paciente.estatura,
-            alergias: recetaPlana.paciente.alergias,
-          },
+          peso: recetaPlana.paciente.peso,
+          estatura: recetaPlana.paciente.estatura,
+          alergias: recetaPlana.paciente.alergias,
         },
 
         medico: {
           nombre: recetaPlana.medico.nombre_completo,
           cedula: recetaPlana.medico.cedula_profesional,
-          contacto: {
-            email: recetaPlana.medico.usuario.email,
-            telefono: recetaPlana.medico.telefono,
-          },
+          correo: recetaPlana.medico.usuario.email,
+          telefono: recetaPlana.medico.telefono,
         },
 
         medicamentos: recetaPlana.medicamentos.map((item) => ({
-          nombre: item.detalle_producto.nombre_medicamento,
-          forma: item.detalle_producto.forma_farmaceutica,
+          id_producto: item.detalle_producto.id_producto,
+          nombre_medicamento: item.detalle_producto.nombre_medicamento,
+          forma_farmaceutica: item.detalle_producto.forma_farmaceutica,
           concentracion: item.detalle_producto.concentracion,
           cantidad: item.cantidad,
           indicaciones: item.especificaciones,

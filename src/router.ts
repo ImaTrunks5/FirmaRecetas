@@ -4,8 +4,10 @@ import { authService } from './services/authService';
 import IniciarSesionView from './views/IniciarSesionView.vue';
 import RegistrarUsuarioView from './views/RegistrarUsuarioView.vue';
 import InterfazDeUsuarioView from './views/InterfazDeUsuarioView.vue';
-import VerRecetas from './components/recetas/VerRecetas.vue';
-import CrearRecetas from './components/crearRecetas/CrearRecetas.vue';
+import PacientesVIew from './views/PacientesVIew.vue';
+import HistorialRecetas from './components/recetas/HistorialRecetas.vue';
+import VerReceta from './components/recetas/VerReceta.vue';
+import CrearReceta from './components/recetas/CrearReceta.vue';
 
 const routes = [
   { path: '/', name: 'iniciarSesion', component: IniciarSesionView },
@@ -17,15 +19,27 @@ const routes = [
     meta: { requiresAuth: true },
     children: [
       {
-        path: 'verRecetas',
-        name: 'Ver Recetas',
-        component: VerRecetas,
+        path: 'historialPacientes',
+        name: 'Pacientes',
+        component: PacientesVIew,
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'historialRecetas',
+        name: 'Recetas',
+        component: HistorialRecetas,
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'verReceta',
+        name: 'Receta No.',
+        component: VerReceta,
         meta: { requiresAuth: true },
       },
       {
         path: 'crearReceta',
         name: 'Crear Receta',
-        component: CrearRecetas,
+        component: CrearReceta,
         meta: { requiresAuth: true },
       },
     ],

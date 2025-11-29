@@ -63,6 +63,4 @@
 
 <script lang="ts" setup>
 import { ChevronRight, Home, Mail, MapPin, Phone } from 'lucide-vue-next';
-import { useRoute } from 'vue-router';
-const route = useRoute();
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-[#F5F5F5] min-h-screen min-w-screen bg-cover bg-center flex font-mono">
+  <div class="bg-[#F5F5F5] min-h-screen w-full max-h-screen bg-cover bg-center flex font-mono">
     <SideBar />
     <RouterView />
   </div>

@@ -16,3 +16,50 @@ input[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+@import 'tailwindcss';
+
+@theme {
+  --color-blue-1: #4382b5;
+  --color-gray-1: #e2e8f0;
+  --color-blue-inputs: #c7e2f5;
+}
+
+/* Eliminar flechas en inputs numéricos */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Scrollbar personalizado - Usar clase 'custom-scrollbar' */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  border-radius: 100vh;
+  background: rgba(232, 242, 251, 0.5); /* 50% transparencia */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(67, 130, 181, 0.7); /* 70% opacidad */
+  border-radius: 100vh;
+  border: 2px solid rgba(232, 242, 251, 0.5);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(67, 130, 181, 1); /* 100% opacidad al hover */
+}
+
+/* Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(67, 130, 181, 0.7) rgba(232, 242, 251, 0.5);
+}

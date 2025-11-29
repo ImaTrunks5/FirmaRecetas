@@ -1,25 +1,37 @@
 <template>
-  <section class="bg-gray-1 rounded-tr-2xl rounded-br-2xl flex-col flex min-w-2/12 pt-10 gap-3">
-    <button
-      @click="$router.push('/inicio/crearReceta')"
-      :class="getLinkClass('/inicio/crearReceta')"
-    >
-      <FilePlus />
-      <span>Crear Receta</span>
-    </button>
+  <section class="bg-gray-1 rounded-tr-2xl rounded-br-2xl flex-col flex min-w-2/12 pt-10 pb-10">
+    <div class="flex-1">
+      <button
+        @click="$router.push('/inicio/historialPacientes')"
+        :class="getLinkClass('/inicio/historialPacientes')"
+      >
+        <FilePlus />
+        <span>Pacientes</span>
+      </button>
 
-    <button @click="$router.push('/inicio/verRecetas')" :class="getLinkClass('/inicio/verRecetas')">
-      <FileText />
-      <span>Ver Receta</span>
-    </button>
+      <button
+        @click="$router.push('/inicio/historialRecetas')"
+        :class="getLinkClass('/inicio/historialRecetas')"
+      >
+        <FileText />
+        <span>Recetas</span>
+      </button>
+      <!-- <button
+        @click="$router.push('/inicio/crearReceta')"
+        :class="getLinkClass('/inicio/crearReceta')"
+      >
+        <FilePlus />
+        <span>Crear Receta</span>
+      </button> -->
 
-    <button
-      @click="$router.push('/inicio/verificarReceta')"
-      :class="getLinkClass('/inicio/verificarReceta')"
-    >
-      <FileCheck />
-      <span>Verificar Receta</span>
-    </button>
+      <!-- <button
+        @click="$router.push('/inicio/verificarReceta')"
+        :class="getLinkClass('/inicio/verificarReceta')"
+      >
+        <FileCheck />
+        <span>Verificar Receta</span>
+      </button> -->
+    </div>
 
     <button
       @click="cerrarSesion"
@@ -32,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import { FileCheck, FilePlus, FileText, LogOut } from 'lucide-vue-next';
+import { FilePlus, FileText, LogOut } from 'lucide-vue-next';
 import { useRoute } from 'vue-router';
 import { useAuth } from '@/composables/useAuth';
 const route = useRoute();
