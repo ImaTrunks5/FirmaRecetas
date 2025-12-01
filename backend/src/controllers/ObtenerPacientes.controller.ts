@@ -19,8 +19,8 @@ export class PacienteController {
         ok: true,
         message:
           pacientes.length > 0
-            ? `Se encontraron ${pacientes.length} pacientes vinculados.`
-            : 'No se encontraron pacientes vinculados.',
+            ? `Se encontraron ${pacientes.length} pacientes.`
+            : 'No se encontraron pacientes.',
         data: pacientes,
       });
     } catch (error) {
