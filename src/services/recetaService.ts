@@ -1,4 +1,9 @@
-import type { RecetaPrincipales, Receta } from '@/interfaces/receta.interface';
+import type {
+  RecetaPrincipales,
+  Receta,
+  GenerarRecetaResponse,
+  GenerarRecetaBody,
+} from '@/interfaces/receta.interface';
 import { authService } from './authService';
 
 const urlBase = 'http://localhost:4000/recetas';
@@ -57,6 +62,36 @@ export const recetaService = {
       return data.receta;
     } catch (error) {
       throw error instanceof Error ? error : new Error('Error desconocido en: medicoService');
+    }
+  },
+
+  async generarReceta(body: GenerarRecetaBody): Promise<GenerarRecetaResponse> {
+    try {
+      const token = authService.obtenerToken();
+      const urlComplemento = `/generar`;
+
+      if (!token) {
+        throw new Error('No se encontró el token');
+      }
+
+      const response = await fetch(`${urlBase}${urlComplemento}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al generar receta');
+      }
+
+      const data = await response.json();
+
+      return data;
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Error desconocido en: recetaService');
     }
   },
 };

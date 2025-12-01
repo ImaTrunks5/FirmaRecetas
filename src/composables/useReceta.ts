@@ -1,5 +1,7 @@
 import { formatearFecha } from '@/helpers/formatoFecha';
-import type { Receta, RecetaPrincipales } from '@/interfaces/receta.interface';
+import type { Medicamento } from '@/interfaces/medicamentos.interface';
+import type { Paciente } from '@/interfaces/paciente.interface';
+import type { GenerarRecetaBody, Receta, RecetaPrincipales } from '@/interfaces/receta.interface';
 import { recetaService } from '@/services/recetaService';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -8,7 +10,7 @@ const recetas = ref<RecetaPrincipales[]>([]);
 export const useReceta = () => {
   const router = useRouter();
   const receta = ref<Receta | null>(null);
-
+  const bodyReceta = ref<GenerarRecetaBody | null>();
   const obtenerRecetas = async () => {
     try {
       recetas.value = await recetaService.obtenerRecetas();
@@ -36,6 +38,44 @@ export const useReceta = () => {
       query: { id: folio },
     });
   };
+  const generarRecetaBody = (
+    paciente: Paciente,
+    medicamentos: Medicamento[],
+    padecimiento: string,
+    password_firma: string,
+  ) => {
+    bodyReceta.value = {
+      id_paciente: paciente.id_paciente,
+      padecimiento: padecimiento,
+      medicamentos: medicamentos.map((m) => {
+        return { id_producto: m.id_producto, especificaciones: '', cantidad: 0 };
+      }),
+      temperatura: Number(paciente.signos_vitales?.temperatura),
+      oxigenacion: Number(paciente.signos_vitales?.oxigenacion),
+      presion: Number(paciente.signos_vitales?.oxigenacion),
+      password_firma,
+    };
+  };
+
+  const generarReceta = async (
+    paciente: Paciente,
+    medicamentos: Medicamento[],
+    padecimiento: string,
+    password_firma: string,
+  ) => {
+    try {
+      generarRecetaBody(paciente, medicamentos, padecimiento, password_firma);
+      if (bodyReceta.value) {
+        const response = await recetaService.generarReceta(bodyReceta.value);
+        console.log(response);
+        return response;
+      } else {
+        throw new Error('Genera el body para la receta primero');
+      }
+    } catch (error) {
+      throw error;
+    }
+  };
 
   return {
     recetas,
@@ -43,5 +83,7 @@ export const useReceta = () => {
     obtenerRecetas,
     verReceta,
     obtenerReceta,
+    generarReceta,
+    generarRecetaBody,
   };
 };

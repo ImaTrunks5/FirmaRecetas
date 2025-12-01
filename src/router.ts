@@ -6,7 +6,6 @@ import RegistrarUsuarioView from './views/RegistrarUsuarioView.vue';
 import InterfazDeUsuarioView from './views/InterfazDeUsuarioView.vue';
 import PacientesVIew from './views/PacientesVIew.vue';
 import HistorialRecetas from './components/recetas/HistorialRecetas.vue';
-import VerReceta from './components/recetas/VerReceta.vue';
 import CrearReceta from './components/recetas/CrearReceta.vue';
 
 const routes = [
@@ -28,12 +27,6 @@ const routes = [
         path: 'historialRecetas',
         name: 'Recetas',
         component: HistorialRecetas,
-        meta: { requiresAuth: true },
-      },
-      {
-        path: 'verReceta',
-        name: 'Receta No.',
-        component: VerReceta,
         meta: { requiresAuth: true },
       },
       {

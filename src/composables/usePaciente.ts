@@ -22,7 +22,17 @@ export const usePaciente = () => {
   const obtenerPaciente = async (pacienteId: string) => {
     await obtenerPacientes();
     paciente.value = pacientes.value.find((p) => p.id_paciente?.toString() === pacienteId);
-    if (paciente.value !== undefined) edad.value = calcularEdad(paciente.value.fecha_nacimiento);
+    if (paciente.value !== undefined) {
+      edad.value = calcularEdad(paciente.value.fecha_nacimiento);
+      // Inicializar signos_vitales si no existe
+      if (!paciente.value.signos_vitales) {
+        paciente.value.signos_vitales = {
+          temperatura: 0,
+          presion: 0,
+          oxigenacion: 0,
+        };
+      }
+    }
   };
 
   const crearReceta = (paciente: Paciente) => {

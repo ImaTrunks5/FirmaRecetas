@@ -14,8 +14,8 @@
       </header>
 
       <section class="flex gap-3" v-if="paciente || receta">
-        <div class="flex-1">
-          <h2 class="text-xl font-bold">Paciente</h2>
+        <div class="flex-1 flex flex-col gap-.5">
+          <h2 class="text-xl font-bold pb-1.5">Paciente</h2>
           <div class="flex flex-row gap-1 flex-1 max-w-[600px]">
             <p>
               <strong>Nombre:</strong>
@@ -48,7 +48,8 @@
               }}</label>
             </div>
           </div>
-          <div class="flex gap-1 mt-2 items-center max-w-[600px]">
+
+          <div class="flex items-center max-w-[600px]">
             <strong class="whitespace-nowrap">Alergias:</strong>
             <p v-if="!esCrearReceta()" class="w-full bg-blue-inputs rounded-lg p-2">
               {{ alergiasPaciente }}
@@ -59,6 +60,76 @@
               v-model="alergiasPaciente"
               class="w-full bg-blue-inputs rounded-lg p-2 resize-none [field-sizing-content] min-h-10 outline-blue-1"
               rows="1"
+            ></textarea>
+          </div>
+
+          <h1 class="text-xl font-bold max-w-[600px] my-2">Signos Vitales</h1>
+          <section class="flex gap-2 max-w-[600px]">
+            <div class="flex flex-row gap-1 flex-1">
+              <p>
+                <strong>Temperatura:</strong>
+              </p>
+              <div class="relative flex-1">
+                <input
+                  :readonly="!esCrearReceta()"
+                  :class="[
+                    'bg-blue-inputs rounded-lg px-2 pr-8 flex-1 w-full',
+                    esCrearReceta() ? 'outline-blue-1' : 'outline-none',
+                  ]"
+                  v-model="temperaturaPaciente"
+                />
+                <span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"
+                  >°C</span
+                >
+              </div>
+            </div>
+            <div class="flex flex-row gap-1 flex-1">
+              <p>
+                <strong>Presión:</strong>
+              </p>
+              <div class="relative flex-1">
+                <input
+                  :readonly="!esCrearReceta()"
+                  :class="[
+                    'bg-blue-inputs rounded-lg px-2 pr-16 flex-1 w-full',
+                    esCrearReceta() ? 'outline-blue-1' : 'outline-none',
+                  ]"
+                  v-model="presionPaciente"
+                />
+                <span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-sm"
+                  >mmHg</span
+                >
+              </div>
+            </div>
+            <div class="flex flex-row gap-1 flex-1">
+              <p>
+                <strong>Oxigenación:</strong>
+              </p>
+              <div class="relative flex-1">
+                <input
+                  :readonly="!esCrearReceta()"
+                  :class="[
+                    'bg-blue-inputs rounded-lg px-2 pr-8 flex-1 w-full',
+                    esCrearReceta() ? 'outline-blue-1' : 'outline-none',
+                  ]"
+                  v-model="oxigenacionPaciente"
+                />
+                <span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">%</span>
+              </div>
+            </div>
+          </section>
+          <h2 class="text-xl font-bold pb-1.5 mt-2">Padecimiento</h2>
+
+          <div class="flex items-center max-w-[600px]">
+            <p v-if="!esCrearReceta()" class="w-full bg-blue-inputs rounded-lg p-2">
+              {{ padecimientoPaciente }}
+            </p>
+            <textarea
+              v-else
+              placeholder="Padecimientos"
+              v-model="padecimientoPaciente"
+              class="w-full bg-blue-inputs rounded-lg p-2 resize-none [field-sizing-content] min-h-10 outline-blue-1"
+              rows="4"
             ></textarea>
           </div>
         </div>
@@ -114,12 +185,23 @@
             <p>{{ esCrearReceta() ? medico.telefono : receta?.medico.telefono }}</p>
           </div>
         </div>
-
-        <p><strong>Firma del Médico</strong></p>
+        <button
+          v-if="esCrearReceta()"
+          @click="
+            paciente &&
+            generarReceta(paciente, medicamentosSeleccionados, padecimiento, password_firma)
+          "
+          :disabled="!paciente || medicamentosSeleccionados.length === 0"
+          class="bg-blue-1 shadow-blue-1 hover:bg-blue-1/50 text-white font-bold p-1.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Firmar Receta
+        </button>
+        <p v-else><strong>Firma del Médico</strong></p>
       </footer>
     </article>
 
     <AgregarMedicamento
+      v-if="esCrearReceta()"
       v-model="mostrarFormulario"
       @agregar="agregarMedicamentos"
       :med-seleccionados="medicamentosSeleccionados"
@@ -144,11 +226,11 @@ const router = useRouter();
 
 const mostrarFormulario = ref(false);
 const rutaAnterior = ref<string>('');
-
+const password_firma = ref<string>('');
 const { medico, obtenerDatosMedico } = useMedico();
 const { paciente, edad, obtenerPaciente } = usePaciente();
 const { medicamentosSeleccionados, agregarMedicamentos, eliminarMedicamento } = useMedicamento();
-const { receta, obtenerReceta } = useReceta();
+const { receta, obtenerReceta, generarReceta } = useReceta();
 
 // Capturar la ruta anterior antes de montar el componente
 onBeforeMount(() => {
@@ -188,6 +270,54 @@ const alergiasPaciente = computed({
   set: (value: string) => {
     if (paciente.value) {
       paciente.value.alergias = value;
+    }
+  },
+});
+
+const padecimiento = ref('');
+
+const temperaturaPaciente = computed({
+  get: () =>
+    esCrearReceta()
+      ? (paciente.value?.signos_vitales?.temperatura?.toString() ?? '')
+      : (receta.value?.receta_principales.temperatura?.toString() ?? ''),
+  set: (value: string) => {
+    if (esCrearReceta() && paciente.value?.signos_vitales) {
+      paciente.value.signos_vitales.temperatura = Number(value) || 0;
+    }
+  },
+});
+
+const presionPaciente = computed({
+  get: () =>
+    esCrearReceta()
+      ? (paciente.value?.signos_vitales?.presion?.toString() ?? '')
+      : (receta.value?.receta_principales.presion?.toString() ?? ''),
+  set: (value: string) => {
+    if (esCrearReceta() && paciente.value?.signos_vitales) {
+      paciente.value.signos_vitales.presion = Number(value) || 0;
+    }
+  },
+});
+
+const oxigenacionPaciente = computed({
+  get: () =>
+    esCrearReceta()
+      ? (paciente.value?.signos_vitales?.oxigenacion?.toString() ?? '')
+      : (receta.value?.receta_principales.oxigenacion?.toString() ?? ''),
+  set: (value: string) => {
+    if (esCrearReceta() && paciente.value?.signos_vitales) {
+      paciente.value.signos_vitales.oxigenacion = Number(value) || 0;
+    }
+  },
+});
+
+const padecimientoPaciente = computed({
+  get: () =>
+    esCrearReceta() ? padecimiento.value : (receta.value?.receta_principales.padecimiento ?? ''),
+  set: (value: string) => {
+    if (esCrearReceta()) {
+      padecimiento.value = value;
     }
   },
 });

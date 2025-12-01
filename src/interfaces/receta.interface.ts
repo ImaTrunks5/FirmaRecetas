@@ -24,3 +24,25 @@ export interface Receta {
   medico: MedicoFronted;
   medicamentos: Medicamento[];
 }
+
+export interface GenerarRecetaBody {
+  id_paciente: number | null;
+  padecimiento: string;
+  medicamentos: GenerarRecetaMedicamento[];
+  temperatura: number;
+  presion: number;
+  oxigenacion: number;
+  password_firma: string;
+}
+
+export interface GenerarRecetaMedicamento {
+  id_producto: number | null;
+  especificaciones: string;
+  cantidad: number;
+}
+
+export interface GenerarRecetaResponse {
+  message: string;
+  folio: string;
+  qr: string;
+}
