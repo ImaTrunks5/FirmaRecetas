@@ -79,7 +79,7 @@ export async function enviarCorreoRecuperacionContraseña(usuario: Usuario): Pro
   });
 
   //Corregir Api a front para que solicite contraseña nueva y luego el front mande contraseña nueva y token para id_usuario
-  const recoveryLink = `http://localhost:4000/autenticacion/actualizarContraseña/${token}`;
+  const recoveryLink = `http://localhost:5173/recuperar-contrasena/${token}`;
 
   const mailOptions = {
     from: `VERUM - Recuperación de Cuenta <${process.env.EMAIL_USER}>`,
