@@ -49,7 +49,11 @@ export const useMedicamento = () => {
     if (index > -1) {
       medicamentosSeleccionados.value.splice(index, 1);
     } else {
-      medicamentosSeleccionados.value.push({ ...medicamento });
+      medicamentosSeleccionados.value.push({
+        ...medicamento,
+        especificaciones: '',
+        cantidad: 0,
+      });
     }
   };
 

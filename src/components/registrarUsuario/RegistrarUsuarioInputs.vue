@@ -32,13 +32,14 @@
       v-model="rolUsuario"
     >
       <option value="">Tipo de Perfil</option>
-      <option :value="RolUsuario.Medico">Medico</option>
+      <option :value="RolUsuario.Medico">Médico</option>
       <option :value="RolUsuario.Farmacia">Farmacia</option>
-      <!-- <option :value="RolUsuario.Admin">Admin</option> -->
+      <option :value="RolUsuario.Paciente">Paciente</option>
     </select>
   </div>
 
   <div class="flex flex-col gap-5">
+    <!-- Campos para Médico -->
     <div
       class="bg-white/70 flex items-center gap-2 px-4 rounded-xl"
       v-if="alternarMyF(RolUsuario.Medico)"
@@ -84,11 +85,12 @@
         v-model="registroForm.cedulaProfesional"
         type="text"
         maxlength="10"
-        placeholder="cedula profesional"
+        placeholder="cédula profesional (10 dígitos)"
         class="grow py-1 focus:outline-0"
       />
     </div>
 
+    <!-- Campos para Farmacia -->
     <div
       class="bg-white/70 flex items-center gap-2 px-4 rounded-xl"
       v-if="alternarMyF(RolUsuario.Farmacia)"
@@ -97,11 +99,12 @@
       <input
         v-model="registroForm.razonSocial"
         type="text"
-        placeholder="razon social"
+        placeholder="razón social"
         class="grow py-1 focus:outline-0"
       />
     </div>
 
+    <!-- Campos compartidos Médico y Farmacia -->
     <div
       class="bg-white/70 flex items-center gap-2 px-4 rounded-xl"
       v-if="alternarMyF(RolUsuario.Farmacia) || alternarMyF(RolUsuario.Medico)"
@@ -110,7 +113,7 @@
       <input
         v-model="registroForm.rfc"
         type="text"
-        placeholder="rfc"
+        placeholder="RFC (13 caracteres)"
         maxlength="13"
         class="grow py-1 focus:outline-0"
       />
@@ -124,7 +127,7 @@
       <input
         v-model="registroForm.numLicenciaSanitaria"
         type="text"
-        placeholder="numero de licencia sanitaria"
+        placeholder="número de licencia sanitaria"
         class="grow py-1 focus:outline-0"
       />
     </div>
@@ -150,7 +153,7 @@
       <input
         v-model="registroForm.telefono"
         type="tel"
-        placeholder="telefono"
+        placeholder="teléfono"
         class="grow py-1 focus:outline-0"
       />
     </div>
@@ -162,14 +165,29 @@
       <KeyRound :size="18" />
       <input
         v-model="registroForm.contrasenaFirma"
-        :type="mostrarContrasena ? 'text' : 'password'"
+        :type="mostrarContrasenaFirma ? 'text' : 'password'"
         placeholder="contraseña para firma digital"
         class="grow py-1 focus:outline-0"
       />
-      <button @click="alternarContrasena">
-        <Eye v-if="mostrarContrasena" :size="18" />
+      <button @click="alternarContrasenaFirma">
+        <Eye v-if="mostrarContrasenaFirma" :size="18" />
         <EyeOff v-else :size="18" />
       </button>
+    </div>
+
+    <!-- Campo para Paciente -->
+    <div
+      class="bg-white/70 flex items-center gap-2 px-4 rounded-xl"
+      v-if="alternarMyF(RolUsuario.Paciente)"
+    >
+      <IdCard :size="18" />
+      <input
+        v-model="registroForm.curp"
+        type="text"
+        maxlength="18"
+        placeholder="CURP (18 caracteres)"
+        class="grow py-1 focus:outline-0"
+      />
     </div>
   </div>
 </template>
@@ -188,38 +206,17 @@ import {
   UserStar,
 } from 'lucide-vue-next';
 
-import { reactive, ref } from 'vue';
+import { ref } from 'vue';
+import { useRegistro } from '@/composables/useRegistro';
+import { RolUsuario } from '@/interfaces/registro.interface';
 
-enum RolUsuario {
-  Medico = 'M',
-  Farmacia = 'F',
-  Admin = 'A',
-  Paciente = '',
-}
+const { registroForm, rolUsuario } = useRegistro();
 
 const mostrarContrasena = ref(false);
-const rolUsuario = ref<RolUsuario>(RolUsuario.Paciente);
-
-const registroForm = reactive({
-  correo: '',
-  contrasena: '',
-  razonSocial: '',
-  telefono: '',
-  rfc: '',
-  numLicenciaSanitaria: '',
-  responsableSanitario: '',
-  nombre: '',
-  apellidoP: '',
-  apellidoM: '',
-  cedulaProfesional: '',
-  contrasenaFirma: '',
-});
+const mostrarContrasenaFirma = ref(false);
 
 const alternarMyF = (rol: RolUsuario) => rolUsuario.value === rol;
 const alternarContrasena = () => (mostrarContrasena.value = !mostrarContrasena.value);
-
-defineExpose({
-  registroForm,
-  rolUsuario,
-});
+const alternarContrasenaFirma = () =>
+  (mostrarContrasenaFirma.value = !mostrarContrasenaFirma.value);
 </script>

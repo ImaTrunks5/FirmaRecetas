@@ -1,3 +1,10 @@
+export enum RolUsuario {
+  Medico = 'M',
+  Farmacia = 'F',
+  Admin = 'A',
+  Paciente = 'P',
+}
+
 export interface RegistarUsuarioForm {
   correo: string;
   contrasena: string;
@@ -12,7 +19,9 @@ export interface RegistarUsuarioForm {
   apellidoP: string;
   apellidoM: string;
   cedulaProfesional: string;
+  curp: string;
 }
+
 export interface farmaciaForm {
   email: string;
   password: string;
@@ -23,6 +32,7 @@ export interface farmaciaForm {
   telefono: string;
   password_firma: string;
 }
+
 export interface medicoForm {
   email: string;
   password: string;
@@ -33,4 +43,14 @@ export interface medicoForm {
   rfc: string;
   telefono: string;
   password_firma: string;
+}
+
+export interface pacienteForm {
+  email: string;
+  password: string;
+  CURP: string;
+}
+
+export interface RegistroResponse {
+  message: string;
 }

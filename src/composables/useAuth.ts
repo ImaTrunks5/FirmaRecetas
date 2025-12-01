@@ -30,10 +30,40 @@ export const useAuth = () => {
     router.push({ name: 'iniciarSesion' });
   };
 
+  const recuperarSesion = async (email: string) => {
+    try {
+      return await authService.recuperarSesion(email);
+    } catch (error) {
+      console.error('Error en recuperarSesion useAuth:', error);
+      throw error;
+    }
+  };
+
+  const verificarRestablecimiento = async (resetToken: string) => {
+    try {
+      return await authService.verificarRestablecimiento(resetToken);
+    } catch (error) {
+      console.error('Error en verificarRestablecimiento useAuth:', error);
+      throw error;
+    }
+  };
+
+  const actualizarContrasena = async (resetToken: string, password: string) => {
+    try {
+      return await authService.actualizarContrasena(resetToken, password);
+    } catch (error) {
+      console.error('Error en actualizarContrasena useAuth:', error);
+      throw error;
+    }
+  };
+
   return {
     usuario,
     token,
     iniciarSesion,
     cerrarSesion,
+    recuperarSesion,
+    verificarRestablecimiento,
+    actualizarContrasena,
   };
 };

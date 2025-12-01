@@ -48,11 +48,15 @@ export const useReceta = () => {
       id_paciente: paciente.id_paciente,
       padecimiento: padecimiento,
       medicamentos: medicamentos.map((m) => {
-        return { id_producto: m.id_producto, especificaciones: '', cantidad: 0 };
+        return {
+          id_producto: m.id_producto,
+          especificaciones: m.especificaciones || '',
+          cantidad: m.cantidad || 0,
+        };
       }),
       temperatura: Number(paciente.signos_vitales?.temperatura),
       oxigenacion: Number(paciente.signos_vitales?.oxigenacion),
-      presion: Number(paciente.signos_vitales?.oxigenacion),
+      presion: Number(paciente.signos_vitales?.presion),
       password_firma,
     };
   };

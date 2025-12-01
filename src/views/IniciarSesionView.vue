@@ -3,7 +3,7 @@
     class="bg-[url('/src/assets/images/LoginFondo.jpg')] min-h-screen bg-cover bg-center flex items-center justify-center font-mono"
   >
     <section
-      class="bg-[#D4D4D4]/50 backdrop-blur-md rounded-4xl flex flex-col w-sm h-96 px-10 py-10 gap-5 justify-center"
+      class="bg-[#D4D4D4]/50 backdrop-blur-md rounded-4xl flex flex-col w-sm h-96 gap-5 justify-center items-center"
     >
       <h1 class="text-center font-mono text-2xl">Inicio de Sesión</h1>
 
@@ -17,6 +17,17 @@
         <label for="registrar">No tienes una cuenta?</label>
         <RouterLink to="registro" class="font-extrabold hover:underline" id="registrar">
           Crear Cuenta
+        </RouterLink>
+      </section>
+
+      <section class="flex items-center gap-1 text-xs justify-center">
+        <label for="recuperar flex-1">¿Olvidaste tu contraseña?</label>
+        <RouterLink
+          to="recuperar-contrasena"
+          class="font-extrabold hover:underline flex-1"
+          id="recuperar"
+        >
+          Recuperar Contraseña
         </RouterLink>
       </section>
     </section>

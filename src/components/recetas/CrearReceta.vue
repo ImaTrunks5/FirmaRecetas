@@ -16,21 +16,21 @@
       <section class="flex gap-3" v-if="paciente || receta">
         <div class="flex-1 flex flex-col gap-.5">
           <h2 class="text-xl font-bold pb-1.5">Paciente</h2>
-          <div class="flex flex-row gap-1 flex-1 max-w-[600px]">
+          <div class="flex flex-row gap-1 flex-1 max-w-[650px]">
             <p>
               <strong>Nombre:</strong>
             </p>
             <label class="bg-blue-inputs rounded-lg px-2 flex-1">{{ nombrePaciente }}</label>
           </div>
-          <div class="flex gap-2 max-w-[600px] my-2">
-            <div class="flex flex-row gap-1 flex-1 max-w-[600px]">
+          <div class="flex gap-2 max-w-[650px] my-2">
+            <div class="flex flex-row gap-1 flex-1 max-w-[650px]">
               <p>
                 <strong>Edad:</strong>
               </p>
               <label class="bg-blue-inputs rounded-lg px-2 flex-1">{{ edadPaciente }}</label>
             </div>
 
-            <div class="flex flex-row gap-1 flex-1 max-w-[600px]">
+            <div class="flex flex-row gap-1 flex-1 max-w-[650px]">
               <p>
                 <strong>Peso:</strong>
               </p>
@@ -39,7 +39,7 @@
               }}</label>
             </div>
 
-            <div class="flex flex-row gap-1 flex-1 max-w-[600px]">
+            <div class="flex flex-row gap-1 flex-1 max-w-[650px]">
               <p>
                 <strong>Estatura:</strong>
               </p>
@@ -49,7 +49,7 @@
             </div>
           </div>
 
-          <div class="flex items-center max-w-[600px]">
+          <div class="flex items-center max-w-[650px]">
             <strong class="whitespace-nowrap">Alergias:</strong>
             <p v-if="!esCrearReceta()" class="w-full bg-blue-inputs rounded-lg p-2">
               {{ alergiasPaciente }}
@@ -64,7 +64,7 @@
           </div>
 
           <h1 class="text-xl font-bold max-w-[600px] my-2">Signos Vitales</h1>
-          <section class="flex gap-2 max-w-[600px]">
+          <section class="flex gap-2 max-w-[650px]">
             <div class="flex flex-row gap-1 flex-1">
               <p>
                 <strong>Temperatura:</strong>
@@ -73,7 +73,7 @@
                 <input
                   :readonly="!esCrearReceta()"
                   :class="[
-                    'bg-blue-inputs rounded-lg px-2 pr-8 flex-1 w-full',
+                    'bg-blue-inputs rounded-lg px-2 pr-8  w-full',
                     esCrearReceta() ? 'outline-blue-1' : 'outline-none',
                   ]"
                   v-model="temperaturaPaciente"
@@ -91,7 +91,7 @@
                 <input
                   :readonly="!esCrearReceta()"
                   :class="[
-                    'bg-blue-inputs rounded-lg px-2 pr-16 flex-1 w-full',
+                    'bg-blue-inputs rounded-lg px-2 pr-16  w-full',
                     esCrearReceta() ? 'outline-blue-1' : 'outline-none',
                   ]"
                   v-model="presionPaciente"
@@ -109,7 +109,7 @@
                 <input
                   :readonly="!esCrearReceta()"
                   :class="[
-                    'bg-blue-inputs rounded-lg px-2 pr-8 flex-1 w-full',
+                    'bg-blue-inputs rounded-lg px-2 pr-8 w-full',
                     esCrearReceta() ? 'outline-blue-1' : 'outline-none',
                   ]"
                   v-model="oxigenacionPaciente"
@@ -120,7 +120,7 @@
           </section>
           <h2 class="text-xl font-bold pb-1.5 mt-2">Padecimiento</h2>
 
-          <div class="flex items-center max-w-[600px]">
+          <div class="flex items-center max-w-[650px]">
             <p v-if="!esCrearReceta()" class="w-full bg-blue-inputs rounded-lg p-2">
               {{ padecimientoPaciente }}
             </p>
@@ -159,6 +159,27 @@
                 `${medicamento.nombre_medicamento} ${medicamento.concentracion} ${medicamento.forma_farmaceutica}`
               }}
             </p>
+            <input
+              v-if="esCrearReceta()"
+              v-model="medicamento.especificaciones"
+              type="text"
+              class="shadow-md rounded-lg pl-1.5 flex-1 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white/70"
+              placeholder="Especificaciones (ej: cada 8 horas)"
+            />
+            <p v-else class="bg-blue-inputs px-3 py-2 rounded-xl drop-shadow-md flex-1">
+              {{ medicamento.indicaciones || 'Sin especificaciones' }}
+            </p>
+            <input
+              v-if="esCrearReceta()"
+              v-model.number="medicamento.cantidad"
+              type="number"
+              min="1"
+              class="border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white/70 shadow-md rounded-lg pl-1.5 w-24"
+              placeholder="Cantidad"
+            />
+            <p v-else class="bg-blue-inputs px-3 py-2 rounded-xl drop-shadow-md w-24 text-center">
+              {{ medicamento.cantidad }}
+            </p>
             <button
               v-if="esCrearReceta()"
               class="p-2 gap-2 transition-all duration-200 cursor-pointer text-left text-red-400 bg-red-600/10 hover:bg-red-600/30 rounded-xl"
@@ -172,10 +193,10 @@
 
       <footer class="flex items-end text-sm">
         <div class="flex-1">
-          <div class="flex gap-1 items-center">
+          <!-- <div class="flex gap-1 items-center">
             <MapPin :size="14" />
             <p>{{ esCrearReceta() ? medico.direccion : receta?.medico.direccion }}</p>
-          </div>
+          </div> -->
           <div class="flex gap-1 items-center">
             <Mail :size="14" />
             <p>{{ esCrearReceta() ? medico.correo : receta?.medico.nombre }}</p>
@@ -185,18 +206,31 @@
             <p>{{ esCrearReceta() ? medico.telefono : receta?.medico.telefono }}</p>
           </div>
         </div>
-        <button
-          v-if="esCrearReceta()"
-          @click="
-            paciente &&
-            generarReceta(paciente, medicamentosSeleccionados, padecimiento, password_firma)
-          "
-          :disabled="!paciente || medicamentosSeleccionados.length === 0"
-          class="bg-blue-1 shadow-blue-1 hover:bg-blue-1/50 text-white font-bold p-1.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Firmar Receta
-        </button>
-        <p v-else><strong>Firma del Médico</strong></p>
+
+        <div class="flex justify-items-end gap-3" v-if="esCrearReceta()">
+          <input
+            type="password"
+            placeholder="Contraseña de firma"
+            class="border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white/70 shadow-md rounded-lg pl-1.5"
+            v-model="password_firma"
+          />
+          <button
+            @click="
+              paciente &&
+              generarReceta(paciente, medicamentosSeleccionados, padecimiento, password_firma)
+            "
+            :disabled="
+              !paciente ||
+              medicamentosSeleccionados.length === 0 ||
+              !medicamentosCompletos ||
+              password_firma === '' ||
+              padecimiento === ''
+            "
+            class="bg-blue-1 shadow-blue-1 hover:bg-blue-1/50 text-white font-bold p-1.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Firmar Receta
+          </button>
+        </div>
       </footer>
     </article>
 
@@ -210,7 +244,7 @@
 </template>
 
 <script lang="ts" setup>
-import { Mail, MapPin, Phone, Plus, Trash2 } from 'lucide-vue-next';
+import { Mail, Phone, Plus, Trash2 } from 'lucide-vue-next';
 import { formatearFecha, generarFecha } from '@/helpers/formatoFecha';
 import { ref, computed, onMounted, onBeforeMount } from 'vue';
 import { useMedico } from '@/composables/useMedico';
@@ -231,6 +265,17 @@ const { medico, obtenerDatosMedico } = useMedico();
 const { paciente, edad, obtenerPaciente } = usePaciente();
 const { medicamentosSeleccionados, agregarMedicamentos, eliminarMedicamento } = useMedicamento();
 const { receta, obtenerReceta, generarReceta } = useReceta();
+
+// Validar que todos los medicamentos tengan especificaciones y cantidad
+const medicamentosCompletos = computed(() => {
+  return medicamentosSeleccionados.value.every(
+    (med) =>
+      med.especificaciones &&
+      med.especificaciones.trim() !== '' &&
+      med.cantidad &&
+      med.cantidad > 0,
+  );
+});
 
 // Capturar la ruta anterior antes de montar el componente
 onBeforeMount(() => {

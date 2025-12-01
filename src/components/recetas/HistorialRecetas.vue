@@ -5,12 +5,12 @@
 
     <h1 class="text-3xl">Recetas</h1>
 
-    <article class="bg-white rounded-2xl flex-1 p-10">
-      <ul class="flex flex-col gap-2">
+    <article class="bg-white rounded-2xl flex-1 p-10 overflow-y-auto custom-scrollbar">
+      <ul class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
         <li
           v-for="(receta, index) in recetas"
           :key="index"
-          class="bg-white shadow-md/70 shadow-blue-1 rounded-xl flex flex-col flex-wrap gap-5 px-3 py-2 max-w-1/4"
+          class="bg-white shadow-md/70 shadow-blue-1 rounded-xl flex flex-col gap-5 px-3 py-2"
         >
           <ClipboardPlus :size="45" class="self-center text-blue-1" />
 
@@ -18,7 +18,7 @@
             <strong>No. Folio:</strong> {{ receta.folio }}
           </p>
 
-          <div class="bg-blue-inputs/15 shadow-md/80 shadow-blue-1 rounded-xl p-3">
+          <div class="bg-blue-inputs/15 shadow-md/80 shadow-blue-1 rounded-xl p-3 flex-1">
             <p class=""><strong>Nombre:</strong> {{ receta.nombre_paciente }}</p>
 
             <p class=""><strong>Padecimiento:</strong> {{ receta.padecimiento }}</p>

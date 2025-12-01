@@ -1,17 +1,10 @@
 import { Request, Response } from 'express';
-import { Paciente, Vinculo } from '../models';
+import { Paciente } from '../models';
 
 export class PacienteController {
   async consultar(req: Request, res: Response) {
     try {
       const pacientes = await Paciente.findAll({
-        include: [
-          {
-            model: Vinculo,
-            attributes: [],
-            required: true,
-          },
-        ],
         order: [['nombre_completo', 'ASC']],
       });
 
@@ -19,8 +12,8 @@ export class PacienteController {
         ok: true,
         message:
           pacientes.length > 0
-            ? `Se encontraron ${pacientes.length} pacientes vinculados.`
-            : 'No se encontraron pacientes vinculados.',
+            ? `Se encontraron ${pacientes.length} pacientes.`
+            : 'No se encontraron pacientes.',
         data: pacientes,
       });
     } catch (error) {

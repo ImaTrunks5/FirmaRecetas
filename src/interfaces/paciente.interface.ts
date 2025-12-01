@@ -17,3 +17,45 @@ export interface SignosVitales {
   presion: number;
   oxigenacion: number;
 }
+
+export interface RegistrarPacienteForm {
+  nombre: string;
+  ap_paterno: string;
+  ap_materno: string;
+  CURP: string;
+  fecha_nacimiento: string;
+  email: string;
+  peso: string;
+  estatura: string;
+  alergias: string;
+}
+
+export interface RegistrarPacienteRequest {
+  nombre: string;
+  ap_paterno: string;
+  ap_materno: string;
+  CURP: string;
+  fecha_nacimiento: string;
+  email: string;
+  peso: string;
+  estatura: string;
+  alergias: string;
+}
+
+export interface RegistrarPacienteResponse {
+  message: string;
+}
+
+export interface VincularPacienteRequest {
+  id_paciente: string;
+}
+
+export interface VincularPacienteResponse {
+  message: string;
+}
+
+export interface TodosPacientesResponse {
+  ok: boolean;
+  message: string;
+  data: Paciente[];
+}

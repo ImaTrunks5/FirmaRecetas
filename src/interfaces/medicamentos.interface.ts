@@ -4,4 +4,7 @@ export interface Medicamento {
   forma_farmaceutica: string;
   concentracion: string;
   presentacion: string;
+  especificaciones?: string;
+  indicaciones?: string;
+  cantidad?: number;
 }

@@ -21,3 +21,24 @@ export interface Usuario {
   rol: string;
   entidad: number;
 }
+
+export interface RecuperarSesionRequest {
+  email: string;
+}
+
+export interface RecuperarSesionResponse {
+  message: string;
+}
+
+export interface VerificarRestablecimientoResponse {
+  valido: boolean;
+  message: string;
+}
+
+export interface ActualizarContrasenaRequest {
+  password: string;
+}
+
+export interface ActualizarContrasenaResponse {
+  message: string;
+}
