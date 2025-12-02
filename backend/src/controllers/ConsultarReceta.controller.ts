@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { CustomRequest } from '../middleware/auth.middleware';
 import { Paciente, Recetas, Medico, Medicamentos, Usuario, Catalogo } from '../models';
+import { generarQRrecetas } from '../utils/firmaDigital.util';
 
 // Tipos planos mínimos que usamos después de .get({ plain: true })
 interface PacientePlano {
@@ -131,6 +132,10 @@ export class ConsultarReceta {
 
       const recetaPlana = recetaDB.get({ plain: true }) as RecetaPlana;
 
+      const codigoQR = await generarQRrecetas(folio);
+      const qrBase64 =
+        typeof codigoQR === 'string' ? codigoQR.replace(/^data:image\/png;base64,/, '') : undefined;
+
       const respuestaReceta = {
         receta_principales: {
           folio: recetaPlana.folio,
@@ -140,6 +145,7 @@ export class ConsultarReceta {
           presion: recetaPlana.presion,
           oxigenacion: recetaPlana.oxigenacion,
           estado: recetaPlana.estado,
+          qr: qrBase64,
         },
 
         paciente: {
