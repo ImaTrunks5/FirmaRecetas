@@ -10,6 +10,7 @@ import HistorialRecetas from './components/recetas/HistorialRecetas.vue';
 import CrearReceta from './components/recetas/CrearReceta.vue';
 import InventarioExistente from './components/inventario/InventarioExistente.vue';
 import VerificarReceta from './components/recetas/VerificarReceta.vue';
+import DespacharReceta from './components/recetas/DespacharReceta.vue';
 
 const routes = [
   { path: '/', name: 'iniciarSesion', component: IniciarSesionView },
@@ -46,7 +47,7 @@ const routes = [
         path: 'crearReceta',
         name: 'Crear Receta',
         component: CrearReceta,
-        meta: { requiresAuth: true, roles: ['M', 'P'] },
+        meta: { requiresAuth: true, roles: ['M', 'P', 'F'] },
       },
       {
         path: 'inventario',
@@ -58,6 +59,12 @@ const routes = [
         path: 'verificarReceta',
         name: 'Verificar Receta',
         component: VerificarReceta,
+        meta: { requiresAuth: true, roles: ['F'] },
+      },
+      {
+        path: 'despacharReceta',
+        name: 'Despachar Receta',
+        component: DespacharReceta,
         meta: { requiresAuth: true, roles: ['F'] },
       },
     ],

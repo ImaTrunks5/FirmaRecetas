@@ -5,6 +5,8 @@ import type {
   GenerarRecetaBody,
   ConsultarDespachoBody,
   ConsultarDespachoResponse,
+  RegistrarDespachoBody,
+  RegistrarDespachoResponse,
 } from '@/interfaces/receta.interface';
 import { authService } from './authService';
 
@@ -118,6 +120,37 @@ export const recetaService = {
 
       if (!response.ok) {
         throw new Error('Error al consultar despacho');
+      }
+
+      const data = await response.json();
+
+      return data;
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Error desconocido en: recetaService');
+    }
+  },
+
+  async registrarDespacho(body: RegistrarDespachoBody): Promise<RegistrarDespachoResponse> {
+    try {
+      const token = authService.obtenerToken();
+      const urlComplemento = '/registrar';
+
+      if (!token) {
+        throw new Error('No se encontró el token');
+      }
+
+      const response = await fetch(`${urlDespacho}${urlComplemento}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error al registrar despacho');
       }
 
       const data = await response.json();

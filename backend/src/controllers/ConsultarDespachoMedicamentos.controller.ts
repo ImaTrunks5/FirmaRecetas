@@ -71,13 +71,13 @@ export class VerificarDisponibilidad {
       const idsMedicamentosSolicitados = medicamentos.map((m) => m.id_medicamento);
 
       const infoMedicamentos = (await Medicamentos.findAll({
-        attributes: ['id_medicamento', 'id_producto'],
+        attributes: ['id_medicamento', 'id_producto', 'cantidad'],
         where: {
           id_receta,
           id_medicamento: { [Op.in]: idsMedicamentosSolicitados },
         },
         raw: true,
-      })) as unknown as Array<{ id_medicamento: number; id_producto: number }>;
+      })) as unknown as Array<{ id_medicamento: number; id_producto: number; cantidad: number }>;
 
       if (infoMedicamentos.length === 0) {
         return res
@@ -88,6 +88,14 @@ export class VerificarDisponibilidad {
       const mapMedToProd = infoMedicamentos.reduce(
         (acc, item) => {
           acc[item.id_medicamento] = item.id_producto;
+          return acc;
+        },
+        {} as Record<number, number>,
+      );
+
+      const mapCantidadPrescrita = infoMedicamentos.reduce(
+        (acc, item) => {
+          acc[item.id_medicamento] = item.cantidad;
           return acc;
         },
         {} as Record<number, number>,
@@ -134,15 +142,30 @@ export class VerificarDisponibilidad {
 
       const resultadosFinales = idsMedicamentosSolicitados.map((idMed) => {
         const idProd = mapMedToProd[idMed];
-
+        const cantidadPrescrita = mapCantidadPrescrita[idMed] || 0;
         const despachado = mapDespachos[idMed] || 0;
         const stock = idProd ? mapInventario[idProd] || 0 : 0;
+
+        const cantidadPendiente = cantidadPrescrita - despachado;
+        const cantidadMaximaDespachar = Math.min(cantidadPendiente, stock);
 
         return {
           id_medicamento: idMed,
           id_producto: idProd || null,
+          cantidad_prescrita: cantidadPrescrita,
           cantidad_despachada: despachado,
+          cantidad_pendiente: cantidadPendiente > 0 ? cantidadPendiente : 0,
           stock_disponible: stock,
+          cantidad_a_despachar: cantidadMaximaDespachar > 0 ? cantidadMaximaDespachar : 0,
+          puede_despachar: cantidadMaximaDespachar > 0,
+          estado:
+            despachado >= cantidadPrescrita
+              ? 'Surtido'
+              : stock >= cantidadPendiente
+                ? 'Disponible'
+                : stock > 0
+                  ? 'Parcial'
+                  : 'Agotado',
         };
       });
 

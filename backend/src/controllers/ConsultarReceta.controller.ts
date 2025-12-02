@@ -25,6 +25,8 @@ interface MedicoPlano {
 }
 
 interface MedicamentoConDetalle {
+  id_medicamento: number;
+  id_producto: number;
   cantidad: number;
   especificaciones: string;
   estatus: string;
@@ -37,6 +39,7 @@ interface MedicamentoConDetalle {
 }
 
 interface RecetaPlana {
+  id_receta: number;
   folio: string;
   fecha_expedicion: string | Date;
   padecimiento: string;
@@ -44,7 +47,6 @@ interface RecetaPlana {
   presion: string | null;
   oxigenacion: number | null;
   estado: string;
-
   paciente: PacientePlano;
   medico: MedicoPlano;
   medicamentos: MedicamentoConDetalle[];
@@ -66,11 +68,11 @@ export class ConsultarReceta {
     }
 
     // Solo médico o paciente pueden consultar
-    if (rol !== 'M' && rol !== 'P') {
-      return res.status(403).json({
-        message: 'Solo médicos o pacientes pueden consultar recetas por folio.',
-      });
-    }
+    // if (rol !== 'M' && rol !== 'P') {
+    //   return res.status(403).json({
+    //     message: 'Solo médicos o pacientes pueden consultar recetas por folio.',
+    //   });
+    // }
 
     // where dinámico: siempre folio, + id_medico o id_paciente según rol
     const whereClause: { folio: string; id_medico?: number; id_paciente?: number } = { folio };
@@ -95,7 +97,13 @@ export class ConsultarReceta {
           {
             model: Medicamentos,
             as: 'medicamentos',
-            attributes: ['cantidad', 'especificaciones', 'estatus'],
+            attributes: [
+              'id_medicamento',
+              'id_producto',
+              'cantidad',
+              'especificaciones',
+              'estatus',
+            ],
             include: [
               {
                 model: Catalogo,
@@ -136,6 +144,7 @@ export class ConsultarReceta {
 
       const respuestaReceta = {
         receta_principales: {
+          id_receta: recetaPlana.id_receta,
           folio: recetaPlana.folio,
           fecha_expedicion: recetaPlana.fecha_expedicion,
           padecimiento: recetaPlana.padecimiento,
@@ -163,7 +172,8 @@ export class ConsultarReceta {
         },
 
         medicamentos: recetaPlana.medicamentos.map((item) => ({
-          id_producto: item.detalle_producto.id_producto,
+          id_medicamento: item.id_medicamento,
+          id_producto: item.id_producto,
           nombre_medicamento: item.detalle_producto.nombre_medicamento,
           forma_farmaceutica: item.detalle_producto.forma_farmaceutica,
           concentracion: item.detalle_producto.concentracion,

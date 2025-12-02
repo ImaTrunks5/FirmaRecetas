@@ -8,6 +8,7 @@ export enum EstadoReceta {
 }
 
 export interface RecetaPrincipales {
+  id_receta?: number;
   folio: string;
   fecha_expedicion: string;
   padecimiento: string;
@@ -56,11 +57,33 @@ export interface ConsultarDespachoBody {
 export interface DespachoMedicamento {
   id_medicamento: number;
   id_producto: number;
+  cantidad_prescrita: number;
   cantidad_despachada: number;
+  cantidad_pendiente: number;
   stock_disponible: number;
+  cantidad_a_despachar: number;
+  puede_despachar: boolean;
+  estado: 'Surtido' | 'Disponible' | 'Parcial' | 'Agotado';
+  cantidad_editable?: number; // Para que el usuario pueda ajustar la cantidad a despachar
 }
 
 export interface ConsultarDespachoResponse {
   message: string;
   resultados: DespachoMedicamento[];
+}
+
+export interface RegistrarDespachoBody {
+  id_receta: number;
+  medicamentos: Array<{
+    id_medicamento: number;
+    cantidad: number;
+  }>;
+  password_firma: string;
+}
+
+export interface RegistrarDespachoResponse {
+  message: string;
+  estado_receta: 'VI' | 'S';
+  firma_farmacia: string;
+  qr: string;
 }

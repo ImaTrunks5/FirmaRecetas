@@ -16,12 +16,11 @@
       </div>
       <div v-else-if="esModoVerificar()" class="flex gap-3">
         <button
-          @click="consultarDisponibilidad"
-          :disabled="cargandoDespacho"
-          class="bg-blue-1 hover:bg-blue-1/90 text-white font-semibold px-5 py-2.5 rounded-lg shadow-md shadow-blue-1/30 transition-all duration-200 flex items-center gap-2 hover:shadow-lg hover:shadow-blue-1/40 disabled:opacity-50 disabled:cursor-not-allowed"
+          @click="irADespacharReceta"
+          class="bg-blue-1 hover:bg-blue-1/90 text-white font-semibold px-5 py-2.5 rounded-lg shadow-md shadow-blue-1/30 transition-all duration-200 flex items-center gap-2 hover:shadow-lg hover:shadow-blue-1/40"
         >
           <Package :size="20" />
-          <span>{{ cargandoDespacho ? 'Verificando...' : 'Surtir Receta' }}</span>
+          <span>Surtir Receta</span>
         </button>
       </div>
     </div>
@@ -297,15 +296,7 @@ const password_firma = ref<string>('');
 const { medico, obtenerDatosMedico } = useMedico();
 const { paciente, edad, obtenerPaciente } = usePaciente();
 const { medicamentosSeleccionados, agregarMedicamentos, eliminarMedicamento } = useMedicamento();
-const {
-  receta,
-  obtenerReceta,
-  generarReceta,
-  consultarDespacho,
-  despachoResultados,
-  cargandoDespacho,
-  errorDespacho,
-} = useReceta();
+const { receta, obtenerReceta, generarReceta } = useReceta();
 
 const esCrearReceta = (): boolean => {
   return router.options.history.state.back === '/inicio/historialPacientes';
@@ -321,30 +312,16 @@ const tituloVista = computed(() => {
   return 'Ver Receta';
 });
 
-const consultarDisponibilidad = async () => {
-  if (!receta.value || !receta.value.medicamentos) {
-    alert('No hay medicamentos en la receta');
+const irADespacharReceta = () => {
+  if (!receta.value?.receta_principales.folio) {
+    alert('No se encontró el folio de la receta');
     return;
   }
 
-  try {
-    // Extraer el id_receta del folio (necesitarás adaptar esto según tu backend)
-    const idReceta = parseInt(route.query.id as string) || 0;
-
-    await consultarDespacho(idReceta, receta.value.medicamentos);
-
-    // Mostrar resultados
-    if (despachoResultados.value && despachoResultados.value.length > 0) {
-      console.log('Resultados del despacho:', despachoResultados.value);
-      // Aquí podrías mostrar un modal o actualizar la UI con los resultados
-      alert(
-        'Disponibilidad verificada. Revisa la consola para ver los detalles de stock disponible.',
-      );
-    }
-  } catch (error) {
-    console.error('Error al consultar disponibilidad:', error);
-    alert(errorDespacho.value || 'Error al verificar disponibilidad');
-  }
+  router.push({
+    name: 'Despachar Receta',
+    query: { folio: receta.value.receta_principales.folio },
+  });
 };
 
 // Validar que todos los medicamentos tengan especificaciones y cantidad

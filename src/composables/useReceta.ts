@@ -8,6 +8,7 @@ import type {
   EstadoReceta,
   ConsultarDespachoBody,
   DespachoMedicamento,
+  RegistrarDespachoBody,
 } from '@/interfaces/receta.interface';
 import { recetaService } from '@/services/recetaService';
 import { ref, computed } from 'vue';
@@ -17,6 +18,8 @@ const filtroEstado = ref<EstadoReceta | 'TODAS'>('TODAS');
 const despachoResultados = ref<DespachoMedicamento[]>([]);
 const cargandoDespacho = ref(false);
 const errorDespacho = ref('');
+const registrandoDespacho = ref(false);
+const errorRegistro = ref('');
 
 export const useReceta = () => {
   const router = useRouter();
@@ -83,6 +86,10 @@ export const useReceta = () => {
       if (bodyReceta.value) {
         const response = await recetaService.generarReceta(bodyReceta.value);
         console.log(response);
+
+        // Redirigir al historial de recetas después de firmar
+        router.push({ name: 'Recetas' });
+
         return response;
       } else {
         throw new Error('Genera el body para la receta primero');
@@ -116,6 +123,8 @@ export const useReceta = () => {
     try {
       cargandoDespacho.value = true;
       errorDespacho.value = '';
+      console.log('Estsos son');
+      console.log(medicamentos);
 
       const body: ConsultarDespachoBody = {
         id_receta: idReceta,
@@ -123,7 +132,7 @@ export const useReceta = () => {
           id_medicamento: m.id_medicamento || 0,
         })),
       };
-
+      // console.log(body.medicamentos);
       const response = await recetaService.consultarDespacho(body);
       despachoResultados.value = response.resultados;
 
@@ -141,6 +150,35 @@ export const useReceta = () => {
     errorDespacho.value = '';
   };
 
+  const registrarDespacho = async (
+    idReceta: number,
+    medicamentos: Array<{ id_medicamento: number; cantidad: number }>,
+    passwordFirma: string,
+  ) => {
+    try {
+      registrandoDespacho.value = true;
+      errorRegistro.value = '';
+
+      const body: RegistrarDespachoBody = {
+        id_receta: idReceta,
+        medicamentos,
+        password_firma: passwordFirma,
+      };
+
+      const response = await recetaService.registrarDespacho(body);
+
+      // Limpiar los resultados del despacho después de registrar exitosamente
+      limpiarDespacho();
+
+      return response;
+    } catch (error) {
+      errorRegistro.value = error instanceof Error ? error.message : 'Error al registrar despacho';
+      throw error;
+    } finally {
+      registrandoDespacho.value = false;
+    }
+  };
+
   return {
     recetas,
     recetasFiltradas,
@@ -149,6 +187,8 @@ export const useReceta = () => {
     despachoResultados,
     cargandoDespacho,
     errorDespacho,
+    registrandoDespacho,
+    errorRegistro,
     obtenerRecetas,
     verReceta,
     obtenerReceta,
@@ -158,5 +198,6 @@ export const useReceta = () => {
     cambiarFiltro,
     consultarDespacho,
     limpiarDespacho,
+    registrarDespacho,
   };
 };
