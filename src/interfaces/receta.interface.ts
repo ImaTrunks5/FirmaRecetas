@@ -16,6 +16,7 @@ export interface RecetaPrincipales {
   presion: string;
   oxigenacion: string;
   estado: EstadoReceta;
+  qr: string;
 }
 
 export interface Receta {
@@ -45,4 +46,21 @@ export interface GenerarRecetaResponse {
   message: string;
   folio: string;
   qr: string;
+}
+
+export interface ConsultarDespachoBody {
+  id_receta: number;
+  medicamentos: Array<{ id_medicamento: number }>;
+}
+
+export interface DespachoMedicamento {
+  id_medicamento: number;
+  id_producto: number;
+  cantidad_despachada: number;
+  stock_disponible: number;
+}
+
+export interface ConsultarDespachoResponse {
+  message: string;
+  resultados: DespachoMedicamento[];
 }

@@ -1,5 +1,6 @@
 export interface Medicamento {
   id_producto: number;
+  id_medicamento?: number;
   nombre_medicamento: string;
   forma_farmaceutica: string;
   concentracion: string;

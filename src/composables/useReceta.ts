@@ -1,11 +1,22 @@
 import { formatearFecha } from '@/helpers/formatoFecha';
 import type { Medicamento } from '@/interfaces/medicamentos.interface';
 import type { Paciente } from '@/interfaces/paciente.interface';
-import type { GenerarRecetaBody, Receta, RecetaPrincipales } from '@/interfaces/receta.interface';
+import type {
+  GenerarRecetaBody,
+  Receta,
+  RecetaPrincipales,
+  EstadoReceta,
+  ConsultarDespachoBody,
+  DespachoMedicamento,
+} from '@/interfaces/receta.interface';
 import { recetaService } from '@/services/recetaService';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 const recetas = ref<RecetaPrincipales[]>([]);
+const filtroEstado = ref<EstadoReceta | 'TODAS'>('TODAS');
+const despachoResultados = ref<DespachoMedicamento[]>([]);
+const cargandoDespacho = ref(false);
+const errorDespacho = ref('');
 
 export const useReceta = () => {
   const router = useRouter();
@@ -81,13 +92,71 @@ export const useReceta = () => {
     }
   };
 
+  const recetasFiltradas = computed(() => {
+    if (filtroEstado.value === 'TODAS') {
+      return recetas.value;
+    }
+    return recetas.value.filter((r) => r.estado === filtroEstado.value);
+  });
+
+  const obtenerLabelEstado = (estado: EstadoReceta): string => {
+    const labels = {
+      VI: 'Vigente',
+      S: 'Surtida',
+      VE: 'Vencida',
+    };
+    return labels[estado];
+  };
+
+  const cambiarFiltro = (nuevoFiltro: EstadoReceta | 'TODAS') => {
+    filtroEstado.value = nuevoFiltro;
+  };
+
+  const consultarDespacho = async (idReceta: number, medicamentos: Medicamento[]) => {
+    try {
+      cargandoDespacho.value = true;
+      errorDespacho.value = '';
+
+      const body: ConsultarDespachoBody = {
+        id_receta: idReceta,
+        medicamentos: medicamentos.map((m) => ({
+          id_medicamento: m.id_medicamento || 0,
+        })),
+      };
+
+      const response = await recetaService.consultarDespacho(body);
+      despachoResultados.value = response.resultados;
+
+      return response;
+    } catch (error) {
+      errorDespacho.value = error instanceof Error ? error.message : 'Error al consultar despacho';
+      throw error;
+    } finally {
+      cargandoDespacho.value = false;
+    }
+  };
+
+  const limpiarDespacho = () => {
+    despachoResultados.value = [];
+    errorDespacho.value = '';
+  };
+
   return {
     recetas,
+    recetasFiltradas,
+    filtroEstado,
     receta,
+    despachoResultados,
+    cargandoDespacho,
+    errorDespacho,
     obtenerRecetas,
     verReceta,
     obtenerReceta,
     generarReceta,
     generarRecetaBody,
+    obtenerLabelEstado,
+    cambiarFiltro,
+    consultarDespacho,
+    limpiarDespacho,
   };
 };

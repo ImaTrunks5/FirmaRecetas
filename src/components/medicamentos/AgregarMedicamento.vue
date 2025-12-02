@@ -24,16 +24,20 @@
           v-for="medicamento in medicamentosFiltrados"
           :key="medicamento.id_producto"
           :class="[
-            'rounded-xl drop-shadow-lg w-3/5 px-3 py-2 transition-colors',
+            'rounded-xl drop-shadow-lg w-3/5 px-3 py-2 transition-colors text-left',
             estaSeleccionado(medicamento)
-              ? 'bg-blue-inputs '
+              ? 'bg-blue-inputs'
               : 'bg-white/70 hover:bg-blue-inputs/80',
           ]"
           @click="toggleMedicamento(medicamento)"
         >
-          {{
-            `${medicamento.nombre_medicamento} ${medicamento.concentracion} ${medicamento.forma_farmaceutica} ${medicamento.presentacion}`
-          }}
+          <p class="font-medium">
+            {{ medicamento.nombre_medicamento }}
+          </p>
+          <p class="text-sm text-gray-600">
+            {{ medicamento.concentracion }} - {{ medicamento.forma_farmaceutica }} -
+            {{ medicamento.presentacion }}
+          </p>
         </button>
 
         <!-- Mensaje cuando no hay resultados -->

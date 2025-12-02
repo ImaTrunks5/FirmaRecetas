@@ -1,16 +1,41 @@
 <template>
   <section class="flex-1 m-10 flex flex-col gap-3">
     <BarraNavegacion />
-    <h1 class="text-3xl">Receta Medica</h1>
-    <article
-      class="flex-1 flex flex-col bg-[#E8F2FB] rounded-2xl p-10 items-centers gap-5 drop-shadow-xl drop-shadow-[#BCDAEE] overflow-y-auto custom-scrollbar"
-    >
-      <img src="@/assets/images/logoMedicina.png" alt="" class="absolute w-24" />
+    <div class="flex justify-between items-center">
+      <h1 class="text-3xl font-bold">
+        {{ tituloVista }}
+      </h1>
+      <div v-if="esCrearReceta()" class="flex gap-3">
+        <button
+          @click="mostrarFormulario = true"
+          class="bg-blue-1 hover:bg-blue-1/90 text-white font-semibold px-5 py-2.5 rounded-lg shadow-md shadow-blue-1/30 transition-all duration-200 flex items-center gap-2 hover:shadow-lg hover:shadow-blue-1/40"
+        >
+          <Plus :size="20" />
+          <span>Agregar Medicamento</span>
+        </button>
+      </div>
+      <div v-else-if="esModoVerificar()" class="flex gap-3">
+        <button
+          @click="consultarDisponibilidad"
+          :disabled="cargandoDespacho"
+          class="bg-blue-1 hover:bg-blue-1/90 text-white font-semibold px-5 py-2.5 rounded-lg shadow-md shadow-blue-1/30 transition-all duration-200 flex items-center gap-2 hover:shadow-lg hover:shadow-blue-1/40 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <Package :size="20" />
+          <span>{{ cargandoDespacho ? 'Verificando...' : 'Surtir Receta' }}</span>
+        </button>
+      </div>
+    </div>
 
-      <header class="text-center">
-        <h2 class="text-2xl">Receta Médica</h2>
-        <p>Dr. {{ esCrearReceta() ? medico.nombre : receta?.medico.nombre }}</p>
-        <p>Cédula Profesional: {{ esCrearReceta() ? medico.cedula : receta?.medico.cedula }}</p>
+    <article
+      class="flex-1 flex flex-col bg-white rounded-2xl p-10 gap-5 overflow-y-auto custom-scrollbar relative"
+    >
+      <header class="text-center flex">
+        <img src="@/assets/images/logoMedicina.png" alt="" class="w-24 mb-2" />
+        <div class="flex-1">
+          <h2 class="text-2xl">Receta Médica</h2>
+          <p>Dr. {{ esCrearReceta() ? medico.nombre : receta?.medico.nombre }}</p>
+          <p>Cédula Profesional: {{ esCrearReceta() ? medico.cedula : receta?.medico.cedula }}</p>
+        </div>
       </header>
 
       <section class="flex gap-3" v-if="paciente || receta">
@@ -137,36 +162,43 @@
       </section>
 
       <section class="flex-1">
-        <div class="flex items-center gap-3 mb-3">
-          <h2 class="text-xl font-bold">Medicamentos</h2>
-          <button
-            v-if="esCrearReceta()"
-            @click="mostrarFormulario = true"
-            class="bg-blue-1 shadow-blue-1 hover:bg-blue-1/50 text-white rounded-full p-1.5 flex items-center justify-center transition-colors"
-          >
-            <Plus :size="20" />
-          </button>
+        <h2 class="text-xl font-bold mb-4">Medicamentos Prescritos</h2>
+
+        <div
+          v-if="medicamentosSeleccionados.length === 0"
+          class="flex items-center justify-center py-12"
+        >
+          <div class="flex flex-col items-center gap-3 text-gray-500">
+            <Pill :size="64" />
+            <p class="text-lg font-semibold">No hay medicamentos agregados</p>
+            <p class="text-sm">Agrega medicamentos para completar la receta</p>
+          </div>
         </div>
 
-        <ul class="space-y-2 flex-1">
+        <ul v-else class="space-y-3 flex-1">
           <li
-            class="flex gap-2 transition-colors w-4/5"
+            class="flex gap-3 transition-colors"
             v-for="(medicamento, index) in medicamentosSeleccionados"
             :key="medicamento.id_producto"
           >
-            <p class="bg-blue-inputs px-3 py-2 rounded-xl drop-shadow-md flex-1">
-              {{
-                `${medicamento.nombre_medicamento} ${medicamento.concentracion} ${medicamento.forma_farmaceutica}`
-              }}
-            </p>
+            <div
+              class="bg-blue-inputs/30 px-4 py-3 rounded-xl shadow-md flex-1 flex items-center gap-2"
+            >
+              <Pill :size="20" class="text-blue-1" />
+              <p class="font-medium">
+                {{
+                  `${medicamento.nombre_medicamento} ${medicamento.concentracion} ${medicamento.forma_farmaceutica}`
+                }}
+              </p>
+            </div>
             <input
               v-if="esCrearReceta()"
               v-model="medicamento.especificaciones"
               type="text"
-              class="shadow-md rounded-lg pl-1.5 flex-1 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white/70"
+              class="shadow-md rounded-xl px-4 py-3 flex-1 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white"
               placeholder="Especificaciones (ej: cada 8 horas)"
             />
-            <p v-else class="bg-blue-inputs px-3 py-2 rounded-xl drop-shadow-md flex-1">
+            <p v-else class="bg-blue-inputs/30 px-4 py-3 rounded-xl shadow-md flex-1">
               {{ medicamento.indicaciones || 'Sin especificaciones' }}
             </p>
             <input
@@ -174,35 +206,34 @@
               v-model.number="medicamento.cantidad"
               type="number"
               min="1"
-              class="border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white/70 shadow-md rounded-lg pl-1.5 w-24"
-              placeholder="Cantidad"
+              class="border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white shadow-md rounded-xl px-4 py-3 w-28 text-center"
+              placeholder="Cant."
             />
-            <p v-else class="bg-blue-inputs px-3 py-2 rounded-xl drop-shadow-md w-24 text-center">
+            <p
+              v-else
+              class="bg-blue-inputs/30 px-4 py-3 rounded-xl shadow-md w-28 text-center font-semibold"
+            >
               {{ medicamento.cantidad }}
             </p>
             <button
               v-if="esCrearReceta()"
-              class="p-2 gap-2 transition-all duration-200 cursor-pointer text-left text-red-400 bg-red-600/10 hover:bg-red-600/30 rounded-xl"
+              class="p-3 transition-all duration-200 cursor-pointer text-red-500 bg-red-100 hover:bg-red-200 rounded-xl"
               @click="eliminarMedicamento(index)"
             >
-              <Trash2 />
+              <Trash2 :size="20" />
             </button>
           </li>
         </ul>
       </section>
 
-      <footer class="flex items-end text-sm">
-        <div class="flex-1">
-          <!-- <div class="flex gap-1 items-center">
-            <MapPin :size="14" />
-            <p>{{ esCrearReceta() ? medico.direccion : receta?.medico.direccion }}</p>
-          </div> -->
-          <div class="flex gap-1 items-center">
-            <Mail :size="14" />
+      <footer class="flex items-center text-sm pt-3 border-t border-gray-200">
+        <div class="flex-1 space-y-1">
+          <div class="flex gap-2 items-center text-gray-600">
+            <Mail :size="16" />
             <p>{{ esCrearReceta() ? medico.correo : receta?.medico.nombre }}</p>
           </div>
-          <div class="flex gap-1 items-center">
-            <Phone :size="14" />
+          <div class="flex gap-2 items-center text-gray-600">
+            <Phone :size="16" />
             <p>{{ esCrearReceta() ? medico.telefono : receta?.medico.telefono }}</p>
           </div>
         </div>
@@ -210,8 +241,8 @@
         <div class="flex justify-items-end gap-3" v-if="esCrearReceta()">
           <input
             type="password"
-            placeholder="Contraseña de firma"
-            class="border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white/70 shadow-md rounded-lg pl-1.5"
+            placeholder="Contraseña de firma digital"
+            class="border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-1 bg-white shadow-md rounded-lg px-4 py-2.5 flex-1"
             v-model="password_firma"
           />
           <button
@@ -226,11 +257,13 @@
               password_firma === '' ||
               padecimiento === ''
             "
-            class="bg-blue-1 shadow-blue-1 hover:bg-blue-1/50 text-white font-bold p-1.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            class="bg-blue-1 hover:bg-blue-1/90 text-white font-semibold px-6 py-2.5 rounded-lg shadow-md shadow-blue-1/30 transition-all duration-200 hover:shadow-lg hover:shadow-blue-1/40 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md flex items-center gap-2"
           >
-            Firmar Receta
+            <FileSignature :size="20" />
+            <span>Firmar Receta</span>
           </button>
         </div>
+        <img v-else class="w-48" :src="receta?.receta_principales.qr" />
       </footer>
     </article>
 
@@ -244,7 +277,7 @@
 </template>
 
 <script lang="ts" setup>
-import { Mail, Phone, Plus, Trash2 } from 'lucide-vue-next';
+import { Mail, Phone, Plus, Trash2, Pill, FileSignature, Package } from 'lucide-vue-next';
 import { formatearFecha, generarFecha } from '@/helpers/formatoFecha';
 import { ref, computed, onMounted, onBeforeMount } from 'vue';
 import { useMedico } from '@/composables/useMedico';
@@ -264,7 +297,55 @@ const password_firma = ref<string>('');
 const { medico, obtenerDatosMedico } = useMedico();
 const { paciente, edad, obtenerPaciente } = usePaciente();
 const { medicamentosSeleccionados, agregarMedicamentos, eliminarMedicamento } = useMedicamento();
-const { receta, obtenerReceta, generarReceta } = useReceta();
+const {
+  receta,
+  obtenerReceta,
+  generarReceta,
+  consultarDespacho,
+  despachoResultados,
+  cargandoDespacho,
+  errorDespacho,
+} = useReceta();
+
+const esCrearReceta = (): boolean => {
+  return router.options.history.state.back === '/inicio/historialPacientes';
+};
+
+const esModoVerificar = (): boolean => {
+  return route.query.modo === 'verificar';
+};
+
+const tituloVista = computed(() => {
+  if (esCrearReceta()) return 'Crear Receta Médica';
+  if (esModoVerificar()) return 'Verificar y Surtir Receta';
+  return 'Ver Receta';
+});
+
+const consultarDisponibilidad = async () => {
+  if (!receta.value || !receta.value.medicamentos) {
+    alert('No hay medicamentos en la receta');
+    return;
+  }
+
+  try {
+    // Extraer el id_receta del folio (necesitarás adaptar esto según tu backend)
+    const idReceta = parseInt(route.query.id as string) || 0;
+
+    await consultarDespacho(idReceta, receta.value.medicamentos);
+
+    // Mostrar resultados
+    if (despachoResultados.value && despachoResultados.value.length > 0) {
+      console.log('Resultados del despacho:', despachoResultados.value);
+      // Aquí podrías mostrar un modal o actualizar la UI con los resultados
+      alert(
+        'Disponibilidad verificada. Revisa la consola para ver los detalles de stock disponible.',
+      );
+    }
+  } catch (error) {
+    console.error('Error al consultar disponibilidad:', error);
+    alert(errorDespacho.value || 'Error al verificar disponibilidad');
+  }
+};
 
 // Validar que todos los medicamentos tengan especificaciones y cantidad
 const medicamentosCompletos = computed(() => {
@@ -285,10 +366,6 @@ onBeforeMount(() => {
     console.log('Ruta anterior:', rutaAnterior.value);
   }
 });
-
-const esCrearReceta = (): boolean => {
-  return router.options.history.state.back === '/inicio/historialPacientes';
-};
 
 // Computed properties para acceso seguro a propiedades de paciente
 const nombrePaciente = computed(() =>

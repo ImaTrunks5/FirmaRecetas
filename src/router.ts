@@ -8,6 +8,8 @@ import InterfazDeUsuarioView from './views/InterfazDeUsuarioView.vue';
 import PacientesVIew from './views/PacientesVIew.vue';
 import HistorialRecetas from './components/recetas/HistorialRecetas.vue';
 import CrearReceta from './components/recetas/CrearReceta.vue';
+import InventarioExistente from './components/inventario/InventarioExistente.vue';
+import VerificarReceta from './components/recetas/VerificarReceta.vue';
 
 const routes = [
   { path: '/', name: 'iniciarSesion', component: IniciarSesionView },
@@ -32,19 +34,31 @@ const routes = [
         path: 'historialPacientes',
         name: 'Pacientes',
         component: PacientesVIew,
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, roles: ['M'] },
       },
       {
         path: 'historialRecetas',
         name: 'Recetas',
         component: HistorialRecetas,
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, roles: ['M', 'P'] },
       },
       {
         path: 'crearReceta',
         name: 'Crear Receta',
         component: CrearReceta,
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, roles: ['M', 'P'] },
+      },
+      {
+        path: 'inventario',
+        name: 'Inventario',
+        component: InventarioExistente,
+        meta: { requiresAuth: true, roles: ['F'] },
+      },
+      {
+        path: 'verificarReceta',
+        name: 'Verificar Receta',
+        component: VerificarReceta,
+        meta: { requiresAuth: true, roles: ['F'] },
       },
     ],
   },
@@ -57,6 +71,7 @@ export const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const autenticado = authService.estaAutenticado();
+  const usuario = authService.obtenerUsuario();
 
   if (
     (to.name === 'iniciarSesion' ||
@@ -71,5 +86,22 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth && !autenticado) {
     return next({ name: 'iniciarSesion' });
   }
+
+  // Verificar si la ruta tiene restricción de roles
+  if (to.meta.roles && usuario) {
+    const roles = to.meta.roles as string[];
+    if (!roles.includes(usuario.rol)) {
+      // Redirigir según el rol del usuario
+      if (usuario.rol === 'F') {
+        return next({ name: 'Inventario' });
+      } else if (usuario.rol === 'P') {
+        return next({ name: 'Recetas' });
+      } else if (usuario.rol === 'M') {
+        return next({ name: 'Pacientes' });
+      }
+      return next({ name: 'interfazPrincipal' });
+    }
+  }
+
   return next();
 });

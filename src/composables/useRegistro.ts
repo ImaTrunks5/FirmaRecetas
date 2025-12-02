@@ -96,8 +96,8 @@ export const useRegistro = () => {
           error.value = 'Todos los campos son obligatorios para registro de farmacia';
           return false;
         }
-        if (registroForm.rfc.length !== 13) {
-          error.value = 'El RFC debe tener 13 caracteres';
+        if (registroForm.rfc.length !== 12) {
+          error.value = 'El RFC debe tener 12 caracteres';
           return false;
         }
         if (registroForm.contrasenaFirma.length < 8) {
