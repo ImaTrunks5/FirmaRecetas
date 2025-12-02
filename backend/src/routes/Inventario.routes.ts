@@ -1,15 +1,15 @@
 import { Router } from 'express';
 import RegistrarInventario from '../controllers/RegistrarInventario.controller';
-import ConsultarInventario from '../controllers/ConsultarInventario.controller';
+import ActualizarInventario from '../controllers/EditarInventario.controllet';
 import { verificarToken } from '../middleware/auth.middleware';
 
 const router = Router();
 
 router.post('/registrar', verificarToken, RegistrarInventario.registrar.bind(RegistrarInventario));
-router.get(
-  '/consultar/:id_farmacia',
+router.post(
+  '/actualizar',
   verificarToken,
-  ConsultarInventario.consultarPorFarmacia.bind(ConsultarInventario),
+  ActualizarInventario.actualizar.bind(ActualizarInventario),
 );
 
 export default router;
