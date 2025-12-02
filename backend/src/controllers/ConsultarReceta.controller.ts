@@ -133,8 +133,6 @@ export class ConsultarReceta {
       const recetaPlana = recetaDB.get({ plain: true }) as RecetaPlana;
 
       const codigoQR = await generarQRrecetas(folio);
-      const qrBase64 =
-        typeof codigoQR === 'string' ? codigoQR.replace(/^data:image\/png;base64,/, '') : undefined;
 
       const respuestaReceta = {
         receta_principales: {
@@ -145,7 +143,7 @@ export class ConsultarReceta {
           presion: recetaPlana.presion,
           oxigenacion: recetaPlana.oxigenacion,
           estado: recetaPlana.estado,
-          qr: qrBase64,
+          qr: codigoQR,
         },
 
         paciente: {
