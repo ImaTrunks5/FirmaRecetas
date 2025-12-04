@@ -50,6 +50,18 @@ const routes = [
         meta: { requiresAuth: true, roles: ['M', 'P', 'F'] },
       },
       {
+        path: 'verRecetas',
+        name: 'Ver Receta',
+        component: CrearReceta,
+        meta: { requiresAuth: true, roles: ['M', 'P', 'F'] },
+      },
+      {
+        path: 'verificarSurtirReceta',
+        name: 'Verificar y Surtir Receta',
+        component: CrearReceta,
+        meta: { requiresAuth: true, roles: ['M', 'P', 'F'] },
+      },
+      {
         path: 'inventario',
         name: 'Inventario',
         component: InventarioExistente,

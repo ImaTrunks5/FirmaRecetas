@@ -317,7 +317,7 @@ const procesarQR = async (data: string) => {
 
       // Navegar a CrearReceta con el folio y modo verificación
       await router.push({
-        name: 'Crear Receta',
+        name: 'Verificar y Surtir Receta',
         query: { id: folio, modo: 'verificar' },
       });
     } else {

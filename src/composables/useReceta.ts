@@ -48,7 +48,7 @@ export const useReceta = () => {
 
   const verReceta = (folio: string) => {
     router.push({
-      name: 'Crear Receta',
+      name: 'Ver Receta',
       query: { id: folio },
     });
   };
@@ -123,8 +123,6 @@ export const useReceta = () => {
     try {
       cargandoDespacho.value = true;
       errorDespacho.value = '';
-      console.log('Estsos son');
-      console.log(medicamentos);
 
       const body: ConsultarDespachoBody = {
         id_receta: idReceta,
@@ -132,13 +130,15 @@ export const useReceta = () => {
           id_medicamento: m.id_medicamento || 0,
         })),
       };
-      // console.log(body.medicamentos);
+
       const response = await recetaService.consultarDespacho(body);
       despachoResultados.value = response.resultados;
 
       return response;
-    } catch (error) {
-      errorDespacho.value = error instanceof Error ? error.message : 'Error al consultar despacho';
+    } catch (error: any) {
+      // ⬇️ ahora intentamos tomar el mensaje REAL del backend
+      errorDespacho.value = error?.data?.message || error?.message || 'Error al consultar despacho';
+      // re-lanzamos el mismo error para que cargarDisponibilidad pueda leer status/data
       throw error;
     } finally {
       cargandoDespacho.value = false;

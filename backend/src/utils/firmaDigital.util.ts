@@ -24,7 +24,7 @@ export function Verificar(llavePublicaPEM: string, datos: string, firmaDigital: 
 }
 
 export async function generarQRrecetas(folio: string): Promise<string> {
-  const url = `http://localhost:5173/inicio/crearReceta?id=${folio}`;
+  const url = `http://localhost:5173/inicio/verificarSurtirReceta?id=${folio}`;
   try {
     const qrCode = await QRCode.toDataURL(url, {
       errorCorrectionLevel: 'H',

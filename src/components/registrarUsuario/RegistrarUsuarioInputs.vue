@@ -113,8 +113,8 @@
       <input
         v-model="registroForm.rfc"
         type="text"
-        placeholder="RFC (12 caracteres)"
-        maxlength="12"
+        placeholder="RFC (13 caracteres)"
+        maxlength="13"
         class="grow py-1 focus:outline-0"
       />
     </div>

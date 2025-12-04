@@ -55,15 +55,16 @@
 
         <!-- Tabla header -->
         <div class="mb-2">
-          <div class="grid grid-cols-[2fr_1fr_1fr_1.5fr_2fr_auto] gap-4 items-center">
+          <div class="grid grid-cols-[2fr_1fr_1.5fr_1.5fr_1fr_2fr] gap-4 items-center">
             <div
-              class="col-span-5 grid grid-cols-subgrid bg-blue-inputs shadow-md shadow-blue-1/30 px-6 py-3 rounded-xl font-bold"
+              class="col-span-6 grid grid-cols-subgrid bg-blue-inputs shadow-md shadow-blue-1/30 px-6 py-3 rounded-xl font-bold"
             >
               <p class="text-center">Nombre</p>
               <p class="text-center">Peso</p>
               <p class="text-center">Estatura</p>
               <p class="text-center">Fecha de Nacimiento</p>
               <p class="text-center">CURP</p>
+              <p class="text-center">Receta</p>
             </div>
             <div class="w-full"></div>
           </div>

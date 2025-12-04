@@ -14,7 +14,7 @@
       </BotonBase>
 
       <section class="flex items-center gap-1 text-xs justify-center">
-        <label for="registrar">No tienes una cuenta?</label>
+        <label for="registrar">¿No tienes una cuenta?</label>
         <RouterLink to="registro" class="font-extrabold hover:underline" id="registrar">
           Crear Cuenta
         </RouterLink>

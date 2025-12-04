@@ -119,7 +119,22 @@ export const recetaService = {
       });
 
       if (!response.ok) {
-        throw new Error('Error al consultar despacho');
+        let errorData: any = null;
+
+        try {
+          // Intentamos leer el JSON que manda el backend: { message: '...', ... }
+          errorData = await response.json();
+        } catch {
+          // Si no es JSON, lo dejamos como null
+        }
+
+        const err: any = new Error(errorData?.message || 'Error al consultar despacho');
+
+        // Opcional: guardamos más info útil en el error
+        err.status = response.status;
+        err.data = errorData;
+
+        throw err;
       }
 
       const data = await response.json();
